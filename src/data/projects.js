@@ -1,6 +1,14 @@
 export const featuredProjects = [
   {
     id: "01",
+    slug: "muleradar",
+    placeholderColor: "#E8CDD2",
+    categories: ["AI / ML", "Full Stack"],
+    shortDescription: "AI-powered fraud detection platform identifying suspicious banking accounts using ensemble learning and explainable AI.",
+    featuredStack: ["Python", "XGBoost", "SHAP", "FastAPI"],
+    metrics: {"ROC-AUC": "0.9802", "PR-AUC": "0.7966", "Predictors": "94"},
+    architecture: "The pipeline narrows the transaction features to a set of predictors, scores each account and uses SHAP to show which features influenced its score.",
+    implementation: "The ensemble combines three gradient boosting models with Isolation Forest. The boosting models learn from labeled accounts, while Isolation Forest identifies unusual patterns. With fraud accounting for just 0.89% of accounts, PR-AUC helps assess how precision changes as the model catches more fraud.",
     title: "MuleRadar",
     subtitle: "AI-Powered Money Mule Detection",
     type: "Machine Learning / FinTech",
@@ -26,6 +34,10 @@ export const featuredProjects = [
   },
   {
     id: "02",
+    slug: "glucose-forecasting",
+    placeholderColor: "#D5E3ED",
+    categories: ["AI / ML", "Data Analytics"],
+    shortDescription: "Predicting blood glucose fluctuations using wearable sensor data, personalized temporal features and machine learning.",
     title: "Glucose Forecasting",
     subtitle: "Personalized Blood Glucose Prediction",
     type: "Time-Series ML / Healthcare",
@@ -50,6 +62,11 @@ export const featuredProjects = [
   },
   {
     id: "03",
+    slug: "medimitra",
+    placeholderColor: "#D6E5DA",
+    categories: ["Full Stack", "Cloud"],
+    shortDescription: "A medication assistant with spoken reminders, dose tracking and automated caregiver notifications powered by AWS.",
+    participation: true,
     title: "MediMitra",
     subtitle: "Smart Medication & Caregiver Assistant",
     type: "Healthcare / Cloud Engineering",
@@ -75,6 +92,11 @@ export const featuredProjects = [
   },
   {
     id: "04",
+    slug: "msme-360",
+    placeholderColor: "#E2D9EE",
+    categories: ["Generative AI", "Full Stack"],
+    shortDescription: "An enterprise automation platform combining AI-powered business queries, invoice extraction and synchronized business records.",
+    featuredStack: ["React", "Node.js", "MongoDB", "Groq API"],
     title: "MSME-360",
     subtitle: "AI-Powered Enterprise Automation Platform",
     type: "Generative AI / Full Stack",
@@ -100,6 +122,12 @@ export const featuredProjects = [
   },
   {
     id: "05",
+    slug: "nexus-ops",
+    placeholderColor: "#E8DCCE",
+    categories: ["Full Stack"],
+    shortDescription: "A multi-tenant enterprise portal with role-based access control, secure collaboration and real-time session management.",
+    metrics: {"APIs": "25+", "Roles": "5", "Test suites": "10", "Assertions": "172"},
+    featuredStack: ["Next.js", "Redis", "PostgreSQL", "Prisma ORM"],
     title: "Nexus Ops",
     subtitle: "Multi-Tenant Enterprise Portal",
     type: "Full Stack / System Design",
@@ -122,6 +150,10 @@ export const featuredProjects = [
   },
   {
     id: "06",
+    slug: "shoppilot-ai",
+    placeholderColor: "#F2D8C8",
+    categories: ["Generative AI", "Full Stack"],
+    shortDescription: "An intelligent shopping agent that automates restocking decisions, product substitutions and policy-driven purchases.",
     title: "ShopPilot AI",
     subtitle: "Intelligent Commerce & Restocking Agent",
     type: "Agentic AI / Full Stack",
@@ -149,6 +181,10 @@ export const featuredProjects = [
 export const secondaryProjects = [
   {
     id: "07",
+    slug: "vigil",
+    placeholderColor: "#D5E3ED",
+    categories: ["AI / ML", "Full Stack"],
+    shortDescription: "Ongoing research prototype exploring chest X-ray queue prioritization with uncertainty estimates and explainability heatmaps.",
     title: "VIGIL",
     subtitle: "AI-Assisted Chest X-Ray Prioritization",
     type: "Deep Learning / Healthcare",
@@ -170,6 +206,9 @@ export const secondaryProjects = [
   },
   {
     id: "08",
+    slug: "metricwatch",
+    placeholderColor: "#D6E5DA",
+    categories: ["Data Analytics", "Generative AI", "Full Stack"],
     title: "MetricWatch",
     subtitle: "Business Metric Monitoring & Anomaly Detection",
     type: "AI / Analytics",
@@ -191,6 +230,9 @@ export const secondaryProjects = [
   },
   {
     id: "09",
+    slug: "exoscope",
+    placeholderColor: "#E2D9EE",
+    categories: ["AI / ML", "Data Analytics"],
     title: "ExoScope",
     subtitle: "Exoplanet Detection Using Machine Learning",
     type: "ML / Astrophysics",
@@ -210,6 +252,9 @@ export const secondaryProjects = [
   },
   {
     id: "10",
+    slug: "quantumlab",
+    placeholderColor: "#E8CDD2",
+    categories: ["Full Stack", "Generative AI"],
     title: "QuantumLab",
     subtitle: "Quantum Learning Platform (SIH 2026)",
     type: "EdTech / Quantum Computing",
@@ -230,6 +275,9 @@ export const secondaryProjects = [
   },
   {
     id: "11",
+    slug: "zippto-night-owl",
+    placeholderColor: "#E8DCCE",
+    categories: ["Data Analytics"],
     title: "Zippto — Night Owl",
     subtitle: "Late-Night Delivery Profitability Analysis",
     type: "Data Analytics / Business Intelligence",
@@ -248,6 +296,9 @@ export const secondaryProjects = [
   },
   {
     id: "12",
+    slug: "cinematch",
+    placeholderColor: "#F2D8C8",
+    categories: ["AI / ML"],
     title: "CineMatch",
     subtitle: "Semantic AI Movie Recommender",
     type: "NLP / Recommendation Systems",
@@ -267,6 +318,9 @@ export const secondaryProjects = [
   },
   {
     id: "13",
+    slug: "carbon-emission-tracking-system",
+    placeholderColor: "#D6E5DA",
+    categories: ["AI / ML", "Full Stack", "Cloud"],
     title: "Carbon Emission Tracking System",
     subtitle: "Industrial Emission Prediction & Monitoring",
     type: "Machine Learning / Blockchain",
@@ -285,6 +339,10 @@ export const secondaryProjects = [
   },
   {
     id: "14",
+    slug: "orange",
+    placeholderColor: "#F2D8C8",
+    categories: [],
+    badge: "IEEE TechRush 2025 · 1st Place",
     title: "Orange",
     subtitle: "Accessible Language Learning Web App",
     type: "Frontend / Accessibility",
@@ -295,3 +353,5 @@ export const secondaryProjects = [
     githubUrl: "https://github.com/gargijoshi9/orange",
   },
 ];
+
+export const projects = [...featuredProjects, ...secondaryProjects];

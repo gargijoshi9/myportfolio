@@ -3,13 +3,17 @@ import { Menu, X } from "lucide-react";
 
 const sections = ["projects", "experience", "skills", "achievements", "art", "contact"];
 
-export default function Navbar() {
+export default function Navbar({ isProjectPage }) {
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState("");
   const toggle = useRef(null);
   const nav = useRef(null);
 
   useEffect(() => {
+    if (isProjectPage) {
+      setActive("projects");
+      return;
+    }
     const targets = sections.map(id => document.getElementById(id));
     let frame;
     function update() {
@@ -32,7 +36,7 @@ export default function Navbar() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [isProjectPage]);
 
   useEffect(() => {
     if (!isOpen) return;

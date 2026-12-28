@@ -110,3 +110,11 @@ body {
 @media (max-width: 94rem) {
   :where(main, #contact) :focus-visible { scroll-margin-bottom: 14rem; }
 }
+
+@layer components {
+  .project-page {
+    @apply mx-auto pb-56;
+    padding-top: calc(var(--spacing-nav) + 2rem);
+    width: calc(100% - 2 * var(--spacing-page));
+  }
+}

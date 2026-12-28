@@ -1,59 +1,91 @@
-import { motion } from "framer-motion";
-import { ExternalLink, Lock, Trophy } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ExternalLink, CalendarDays, Trophy, Video } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
+import { Link, useLocation } from "react-router-dom";
+import ProjectImage from "./ProjectImage";
 
-export default function ProjectCard({ project, isFeatured }) {
-  const { id, title, subtitle, type, problem, myMove, outcome, description,
-    stack, liveUrl, githubUrl, isInProgress, isPrivate, badge } = project;
-
+export function ProjectMeta({ project }) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.35 }}
-      className={`panel lift flex flex-col wrap-anywhere ${isFeatured ? "p-5 lg:p-7" : "p-5 bg-cream-surface/60"}`}
-    >
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-text-secondary">
-        <span>/{id} • {type}</span>
-        {isInProgress && <span className="tag inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-accent" />Ongoing</span>}
-        {isPrivate && <span className="tag inline-flex items-center gap-1.5"><Lock size={12} />private repo</span>}
+    <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-mono text-text-secondary">
+      <span>/{project.id} · {project.type}</span>
+      {project.isInProgress && <span className="text-accent">● Ongoing</span>}
+      {project.isPrivate && <span>Private repo</span>}
+    </div>
+  );
+}
+
+export function Badge({ project }) {
+  if (!project.badge) return null;
+  const Icon = project.participation ? CalendarDays : Trophy;
+  return (
+    <p className="flex items-center gap-2 text-accent text-xs font-semibold">
+      <Icon size={15} className="shrink-0" />
+      {project.participation && <span className="sr-only">Participant in </span>}
+      {project.badge}
+    </p>
+  );
+}
+
+export function ProjectLinks({ project, details }) {
+  const links = [
+    [!project.isPrivate && project.githubUrl, "GitHub", FaGithub],
+    [project.liveUrl, "Live Demo", ExternalLink],
+    [details && project.demoVideoUrl, "Demo Video", Video],
+  ].filter(([url]) => url && /^https?:\/\//i.test(url) && URL.canParse(url));
+  if (!links.length) return null;
+  return (
+    <div className="flex flex-wrap gap-x-5">
+      {links.map(([url, label, Icon]) => (
+        <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+          aria-label={`${label} for ${project.title}`}
+          className="inline-flex items-center min-h-10 gap-2 text-accent font-mono text-xs font-bold hover:underline underline-offset-4">
+          <Icon size={15} />{label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
+export default function ProjectCard({ project }) {
+  const reduced = useReducedMotion();
+  const location = useLocation();
+  const path = "/projects/" + project.slug;
+  const stack = (project.featuredStack ?? project.stack).slice(0, 4);
+  const remaining = project.stack.length - stack.length;
+  const state = { from: location.pathname + location.search };
+  return (
+    <motion.article initial={reduced ? false : { y: 8 }} whileInView={{ y: 0 }}
+      viewport={{ once: true }} transition={{ duration: 0.25 }}
+      className="panel flex flex-col gap-3 p-4 lg:p-5 wrap-anywhere">
+      <header>
+        <h3 className="font-heading font-bold text-2xl tracking-tight">{project.title}</h3>
+        <ProjectMeta project={project} />
+      </header>
+      <ProjectImage project={project} />
+      <p className="text-sm leading-relaxed">{project.shortDescription ?? project.description}</p>
+      <Badge project={project} />
+      <div className="mt-auto">
+        <ul className="flex flex-wrap gap-1 mb-1">
+          {stack.map(tag => <li key={tag} className="tag px-2 text-[11px]">{tag}</li>)}
+          {remaining > 0 && <li>
+            <Link className="tag inline-block font-bold hover:underline" to={path + "#stack"} state={state}
+              aria-label={`View ${remaining} more technologies for ${project.title}`}>+{remaining}</Link>
+          </li>}
+        </ul>
+        <ProjectLinks project={project} />
+        <Link to={path} state={state} aria-label={`Explore Project ↗ ${project.title}`}
+          className="pill mt-1 w-full bg-accent text-white hover:bg-accent-hover focus-visible:outline-accent">
+          Explore Project ↗
+        </Link>
       </div>
-      <h3 className="mt-3 text-project font-heading font-bold tracking-tight leading-tight">{title}</h3>
-      {subtitle && <p className="mt-1 text-copy text-text-secondary">{subtitle}</p>}
-      {badge && (
-        <p className="flex items-center gap-2 mt-3 text-accent text-sm font-semibold">
-          <Trophy size={16} className="shrink-0" />{badge}
-        </p>
-      )}
-
-      {isFeatured ? (
-        <dl className="my-5 grid gap-y-3 gap-x-4 lg:grid-cols-[auto_1fr] text-copy leading-relaxed">
-          {[["Challenge", problem], ["Built", myMove], ["Impact", outcome]].map(([label, value]) => (
-            <div key={label} className="lg:contents">
-              <dt className="font-mono text-xs font-bold tracking-wide text-accent uppercase lg:pt-1">{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="my-4 text-base leading-relaxed whitespace-pre-line">{description}</p>
-      )}
-
-      <ul className="mt-auto flex flex-wrap gap-1.5">
-        {stack?.map(tag => <li key={tag} className="tag">{tag}</li>)}
-      </ul>
-      {(liveUrl || (githubUrl && !isPrivate)) && (
-        <div className="flex flex-wrap gap-x-5 mt-3">
-          {[[liveUrl, "Live Demo", ExternalLink], [!isPrivate && githubUrl, "GitHub", FaGithub]].map(([url, label, Icon]) =>
-            url && <a key={label} href={url} target="_blank" rel="noopener noreferrer"
-              aria-label={`${label} for ${title}`}
-              className="inline-flex items-center min-h-11 gap-2 text-accent font-mono text-sm font-bold hover:underline underline-offset-4">
-              <Icon size={16} />{label}
-            </a>
-          )}
-        </div>
-      )}
     </motion.article>
+  );
+}
+
+export function ProjectGrid({ projects }) {
+  return (
+    <div className="grid md:grid-cols-2 min-[72rem]:grid-cols-3 gap-5 lg:gap-6">
+      {projects.map(project => <ProjectCard key={project.id} project={project} />)}
+    </div>
   );
 }
