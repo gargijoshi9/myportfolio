@@ -2,39 +2,15 @@ import { useState, useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileText, ArrowDown, ArrowUpRight } from "lucide-react";
 import resumePdf from "../data/Gargi_Resume.pdf";
-import headshotDuotone from "../assets/headshot_duotone.webp";
 
 const fullName = "Gargi Joshi";
 
 export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
-  const [typedText, setTypedText] = useState("");
-
-  // Typing animation for the name
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setTypedText(fullName);
-      return;
-    }
-
-    let index = 0;
-
-    const interval = setInterval(() => {
-      index++;
-      setTypedText(fullName.slice(0, index));
-
-      if (index >= fullName.length) {
-        clearInterval(interval);
-      }
-    }, 110);
-
-    return () => clearInterval(interval);
-  }, [prefersReducedMotion]);
-
   return (
     <section
       id="hero"
-      className="relative w-full bg-hero-bg text-hero-text flex items-center pt-[calc(var(--spacing-nav)+var(--spacing-section))] pb-section px-page border-b border-accent/20"
+      className="relative w-full min-h-svh bg-hero-bg text-hero-text flex items-center pt-[calc(var(--spacing-nav)+var(--spacing-section))] pb-section px-page"
     >
       {/* Background ambient glow */}
       <div
@@ -70,27 +46,7 @@ export default function Hero() {
 
           {/* Animated Name */}
           <div className="mb-5 leading-none">
-            <h1
-              aria-label={fullName}
-              className="text-name font-heading font-bold tracking-tight text-white flex items-center whitespace-nowrap leading-[1.1] min-h-[1.1em]"
-            >
-              <span aria-hidden="true">{typedText}</span>
-
-              <motion.span
-                aria-hidden="true"
-                animate={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: [1, 1, 0, 0, 1] }
-                }
-                transition={{
-                  duration: 1.1,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                className="inline-block w-[0.12em] h-[0.9em] bg-hero-rose ml-2 shrink-0"
-              />
-            </h1>
+            <AnimatedName />
           </div>
 
           {/* Professional Identity */}
@@ -114,7 +70,7 @@ export default function Hero() {
           </div>
 
           {/* Areas of Interest */}
-          <div className="font-mono text-xs sm:text-sm text-hero-rose mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="font-mono text-xs sm:text-sm text-hero-rose hero-interests mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="text-hero-rose/70">&gt;</span>
 
             <span>Machine Learning</span>
@@ -125,10 +81,10 @@ export default function Hero() {
           </div>
 
           {/* Primary CTAs */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+          <div className="hero-actions md:corner-clear flex flex-wrap items-center gap-2 sm:gap-4">
             <a
               href="#projects"
-              className="group min-h-11 px-3 sm:px-6 py-3 bg-hero-rose text-hero-bg font-mono text-xs sm:text-sm font-bold rounded-full hover:bg-white transition-colors duration-200 flex items-center gap-2 shadow-md"
+              className="group min-h-11 px-2 sm:px-6 py-3 bg-hero-rose text-hero-bg font-mono text-xs sm:text-sm font-bold rounded-full hover:bg-white transition-colors duration-200 flex items-center gap-2 shadow-md"
             >
               <span>View Projects</span>
 
@@ -141,7 +97,7 @@ export default function Hero() {
             <a
               href={resumePdf}
               download="Gargi_Joshi_Resume.pdf"
-              className="group min-h-11 px-3 sm:px-6 py-3 border border-hero-rose/45 bg-transparent text-hero-rose font-mono text-xs sm:text-sm font-semibold rounded-full hover:bg-hero-rose/10 hover:border-hero-rose transition-colors duration-200 flex items-center gap-2"
+              className="group min-h-11 px-2 sm:px-6 py-3 border border-hero-rose/45 bg-transparent text-hero-rose font-mono text-xs sm:text-sm font-semibold rounded-full hover:bg-hero-rose/10 hover:border-hero-rose transition-colors duration-200 flex items-center gap-2"
             >
               <FileText size={15} />
               <span>Resume.pdf</span>
@@ -149,7 +105,7 @@ export default function Hero() {
           </div>
 
           {/* Social Links */}
-          <div className="mt-4 flex flex-wrap items-center gap-5 font-mono text-xs sm:text-sm">
+          <div className="hero-actions md:corner-clear mt-4 flex flex-wrap items-center gap-3 lg:gap-5 font-mono text-xs sm:text-sm">
             <a
               href="https://github.com/gargijoshi9"
               target="_blank"
@@ -174,7 +130,7 @@ export default function Hero() {
               />
             </a>
 
-            <span className="text-hero-rose/25">|</span>
+            <span className="text-hero-rose/25 max-[480px]:hidden">|</span>
 
             <a
               href="https://www.linkedin.com/in/gargi-joshi-a9246b331/"
@@ -229,10 +185,12 @@ export default function Hero() {
             </div>
 
             {/* Profile Image */}
-            <div className="aspect-square w-full bg-gradient-to-br from-hero-bg to-[#1e0a0c] rounded-xl border border-hero-rose/15 relative overflow-hidden mb-5 group">
+            <div className="aspect-square w-full bg-gradient-to-br from-hero-bg to-[#1e0a0c] rounded-xl relative overflow-hidden mb-5 group">
               <img
-                src={headshotDuotone}
-                alt="Gargi Joshi" width={900} height={900}
+                src={`${import.meta.env.BASE_URL}gargi-900.webp`}
+                srcSet={`${import.meta.env.BASE_URL}gargi-440.webp 440w, ${import.meta.env.BASE_URL}gargi-900.webp 900w`}
+                sizes="(min-width: 1280px) 406px, (min-width: 1024px) 342px, (min-width: 768px) 32vw, min(358px, 90vw)"
+                alt="Duotone portrait of Gargi Joshi" width={900} height={900}
                 fetchPriority="high"
                 className="w-full h-full object-cover contrast-[1.14] brightness-[0.97] saturate-[1.12] motion-safe:group-hover:scale-[1.03] transition-all duration-500 ease-out"
               />
@@ -242,20 +200,20 @@ export default function Hero() {
             </div>
 
             {/* Monospace Metadata Table */}
-            <dl className="font-mono text-xs space-y-2.5 text-hero-rose/80">
-              <div className="flex justify-between items-center gap-3 pb-2 border-b border-hero-rose/10">
+            <dl className="font-mono text-xs space-y-3 text-hero-rose/80">
+              <div className="flex justify-between items-center gap-3">
                 <dt>education</dt>
                 <dd className="text-white font-medium text-right">
                   B.Tech IT '28
                 </dd>
               </div>
 
-              <div className="flex justify-between items-center gap-3 pb-2 border-b border-hero-rose/10">
+              <div className="flex justify-between items-center gap-3">
                 <dt>cgpa</dt>
                 <dd className="text-white font-medium">9.42 / 10</dd>
               </div>
 
-              <div className="flex justify-between items-center gap-3 pb-2 border-b border-hero-rose/10">
+              <div className="flex justify-between items-center gap-3">
                 <dt>base</dt>
                 <dd className="text-white font-medium">Pune, India</dd>
               </div>
@@ -282,5 +240,55 @@ export default function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+function AnimatedName() {
+  const prefersReducedMotion = useReducedMotion();
+  const [typedText, setTypedText] = useState("");
+
+  // Typing animation for the name
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setTypedText(fullName);
+      return;
+    }
+
+    let index = 0;
+
+    const interval = setInterval(() => {
+      index++;
+      setTypedText(fullName.slice(0, index));
+
+      if (index >= fullName.length) {
+        clearInterval(interval);
+      }
+    }, 110);
+
+    return () => clearInterval(interval);
+  }, [prefersReducedMotion]);
+
+  return (
+    <h1
+      aria-label={fullName}
+      className="text-name font-heading font-bold tracking-tight text-white flex items-center whitespace-nowrap leading-[1.1] min-h-[1.1em]"
+    >
+      <span aria-hidden="true">{typedText}</span>
+
+      <motion.span
+        aria-hidden="true"
+        animate={
+          prefersReducedMotion
+            ? { opacity: 1 }
+            : { opacity: [1, 1, 0, 0, 1] }
+        }
+        transition={{
+          duration: 1.1,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        className="inline-block w-[0.12em] h-[0.9em] bg-hero-rose ml-2 shrink-0"
+      />
+    </h1>
   );
 }

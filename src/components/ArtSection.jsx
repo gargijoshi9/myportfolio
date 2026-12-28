@@ -28,7 +28,7 @@ export default function ArtSection() {
   return (
     <section id="art" className="section-shell">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-9">
+        <header className="section-header">
           <span className="section-label">
             <span aria-hidden="true">05 • </span>/art
           </span>
@@ -40,7 +40,7 @@ export default function ArtSection() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_calc(51.52%_+_0.5rem)] gap-4 md:gap-6 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 md:gap-6 items-start">
           {paintings.map((piece, i) => (
             <motion.button
               key={piece.title}
@@ -55,7 +55,7 @@ export default function ArtSection() {
                 setIndex(i);
                 dialog.current.showModal();
               }}
-              className="group relative cursor-zoom-in text-left rounded-panel overflow-hidden bg-cream-surface shadow-sm sm:first:col-span-2 sm:nth-2:row-span-2 sm:nth-2:self-center focus-visible:outline-accent"
+              className="group relative cursor-zoom-in text-left rounded-panel overflow-hidden bg-cream-surface shadow-sm sm:col-span-2 sm:[&:nth-child(-n+2)]:col-span-3 focus-visible:outline-accent"
             >
               <span className="block overflow-hidden">
                 <img src={piece.image} alt={piece.alt} width={piece.width} height={piece.height}
@@ -88,7 +88,8 @@ export default function ArtSection() {
         {active && (
           <figure className="w-[90vw] max-w-4xl py-2" aria-live="polite">
             <img key={active.image} src={active.large} alt={active.alt}
-              className="mx-auto max-h-[min(62dvh,calc(100dvh-10rem))] max-w-full object-contain rounded-xl" />
+              width={active.width * 2} height={active.height * 2}
+              className="mx-auto w-auto h-auto max-h-[min(62dvh,calc(100dvh-10rem))] max-w-full object-contain rounded-xl" />
             <figcaption className="flex items-center justify-between gap-3 mt-4 text-center">
               <button type="button" className={control} aria-label="Previous artwork" onClick={() => move(-1)}><ArrowLeft /></button>
               <div>

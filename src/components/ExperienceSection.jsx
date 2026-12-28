@@ -8,7 +8,7 @@ export default function ExperienceSection() {
       <div className="max-w-6xl mx-auto">
         
         {/* Section Header */}
-        <div className="mb-9">
+        <div className="section-header">
           <span className="section-label">
             <span aria-hidden="true">02 • </span>/experience
           </span>
@@ -21,9 +21,9 @@ export default function ExperienceSection() {
         </div>
 
         {/* Experience Timeline */}
-        <div className="space-y-6 relative before:absolute before:inset-y-0 before:left-4 before:w-[2px] before:bg-cream-border/60">
+        <div className="space-y-4 md:space-y-5 relative before:absolute before:inset-y-0 before:left-4 before:w-[2px] before:bg-cream-border/60">
           {experiences.map((exp, index) => (
-            <motion.div
+            <motion.article
               key={exp.company}
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -37,8 +37,8 @@ export default function ExperienceSection() {
               </div>
 
               {/* Experience Card */}
-              <div className="panel p-4 md:p-6">
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-2 mb-4">
+              <div className="panel p-4 md:p-5">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-2 mb-3">
                   <div>
                     <h3 className="text-xl font-heading font-bold text-text-primary">
                       {exp.role}
@@ -55,7 +55,7 @@ export default function ExperienceSection() {
                 </div>
 
                 {/* Bullets */}
-                <ul className="space-y-2 max-w-[88ch]">
+                <ul className="space-y-1.5 max-w-[88ch]">
                   {exp.bullets.map((bullet, idx) => (
                     <li key={idx} className="flex items-start text-copy text-text-primary leading-relaxed font-sans">
                       <CheckCircle2 size={14} className="text-accent mt-1 mr-3 shrink-0" />
@@ -67,7 +67,7 @@ export default function ExperienceSection() {
                   ))}
                 </ul>
               </div>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
 

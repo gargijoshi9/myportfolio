@@ -8,7 +8,7 @@ export default function AchievementsSection() {
   return (
     <section id="achievements" className="section-shell">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-9">
+        <header className="section-header">
           <span className="section-label">
             <span aria-hidden="true">04 • </span>/achievements
           </span>
@@ -17,8 +17,8 @@ export default function AchievementsSection() {
           </h2>
         </header>
 
-        <div className="mb-10">
-          <h3 className="font-heading text-2xl font-semibold mb-8">Achievements</h3>
+        <div className="mb-7 md:mb-8">
+          <h3 className="font-heading text-2xl font-semibold mb-5">Achievements</h3>
           <ul className="border-l border-cream-border/60 ml-6 md:ml-8">
             {achievements.map(({ title, description, icon: Icon }, index) => (
               <motion.li
@@ -27,12 +27,12 @@ export default function AchievementsSection() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="relative pl-12 md:pl-16 pb-7 last:pb-0"
+                className="relative pl-8 md:pl-12 pb-5 md:pb-6 last:pb-0"
               >
                 <span className="absolute left-0 -translate-x-1/2 top-1 flex items-center justify-center size-8 md:size-9 bg-cream-surface border border-cream-border rounded-full text-accent shadow-sm">
                   <Icon size={18} aria-hidden="true" />
                 </span>
-                <div className="pt-0.5 border-b border-cream-border/40 pb-6">
+                <div className="pt-0.5">
                   <h4 className="text-lg md:text-xl font-heading font-bold">{title}</h4>
                   <p className="text-sm text-text-secondary mt-1">{description}</p>
                 </div>
@@ -41,8 +41,8 @@ export default function AchievementsSection() {
           </ul>
         </div>
 
-        <h3 className="font-heading text-2xl font-semibold mt-10 mb-4">Certifications</h3>
-        <ul className="grid md:grid-cols-2 gap-4">
+        <h3 className="font-heading text-2xl font-semibold mb-4">Certifications</h3>
+        <ul className="grid md:grid-cols-2 gap-4 md:gap-6">
           {certifications.map(({ title, issuer, date, credentialUrl }) => (
             <li key={title} className={`${cardStyle} flex flex-col`}>
               <span className="font-mono text-xs text-accent">{date}</span>

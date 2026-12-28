@@ -95,7 +95,7 @@ export const featuredProjects = [
       "Tesseract.js",
       "Google Sheets API",
     ],
-    liveUrl: "https://pbl-project-7.onrender.com/",
+    liveUrl: "https://pbl-project-tan.vercel.app/",
     githubUrl: "https://github.com/reva-32/pbl_project",
   },
   {
@@ -226,7 +226,7 @@ export const secondaryProjects = [
       "Gemini API",
     ],
     liveUrl: "https://corkscrew-sih-26.vercel.app/",
-    githubUrl: "https://github.com/gargijoshi9/corkscrew",
+    githubUrl: "https://github.com/DJ-007-WEB/Corkscrew_SIH26",
   },
   {
     id: "11",
@@ -292,6 +292,6 @@ export const secondaryProjects = [
       "Award-winning login-free language learning platform (1st Place, IEEE TechRush 2025) featuring interactive exercises, instant feedback, XP and hearts gamification, and WCAG accessibility support.",
     stack: ["HTML5", "CSS3", "JavaScript", "Accessibility (WCAG)"],
     liveUrl: "https://starlit-palmier-fbc80f.netlify.app/",
-    githubUrl: "https://github.com/gargijoshi9/orange-",
+    githubUrl: "https://github.com/gargijoshi9/orange",
   },
 ];

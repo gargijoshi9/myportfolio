@@ -66,9 +66,9 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-hero-bg text-white pt-section pb-10 px-page">
+    <section id="contact" className="bg-hero-bg text-white pt-section pb-7 md:pb-9 px-page">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-9">
+        <header className="section-header">
           <span className="section-label text-hero-rose">
             <span aria-hidden="true">06 • </span>/contact
           </span>
@@ -80,9 +80,9 @@ export default function ContactSection() {
           </p>
         </header>
 
-        <div className="grid lg:grid-cols-[3fr_2fr] gap-10 lg:gap-20">
+        <div className="grid lg:grid-cols-[3fr_2fr] gap-7 lg:gap-12">
           <form onSubmit={handleFormSubmit} onInput={() => !sending && setFormStatus(null)}
-            className="flex flex-col gap-5 font-mono text-sm text-hero-rose">
+            className="flex flex-col gap-4 font-mono text-sm text-hero-rose">
             <input type="text" name="botcheck" hidden autoComplete="off" />
             <label>Name
               <input name="name" autoComplete="name" required readOnly={sending} className={field} placeholder="Your name" />
@@ -93,7 +93,7 @@ export default function ContactSection() {
             <label>Message
               <textarea name="message" required readOnly={sending} rows={4} className={field} placeholder="What's on your mind?" />
             </label>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 lg:max-[1504px]:justify-end lg:max-[1504px]:mt-4">
               <button type="submit" disabled={sending} className="inline-flex gap-2 items-center rounded-full px-6 py-3 bg-hero-rose text-hero-bg font-semibold hover:bg-white transition-colors cursor-pointer disabled:cursor-wait">
                 {sending ? <>Sending… <LoaderCircle size={18} className="animate-spin" /></> : <>Send Message <ArrowUpRight size={18} /></>}
               </button>
@@ -104,8 +104,8 @@ export default function ContactSection() {
             </div>
           </form>
 
-          <div className="divide-y divide-hero-rose/20">
-            <div className="pb-6">
+          <div className="flex flex-col gap-3 lg:gap-5">
+            <div>
               <div className="flex items-center gap-3 text-hero-rose"><Mail size={20} /> Email</div>
               <div className="flex items-center justify-between gap-2 mt-2">
                 <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text">{email}</a>
@@ -118,14 +118,14 @@ export default function ContactSection() {
             </div>
             {profiles.map(({ name, href, icon: Icon }) => (
               <a key={name} href={href} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-3 py-6 hover:text-hero-rose transition-colors">
+                className="flex items-center gap-3 min-h-11 hover:text-hero-rose transition-colors">
                 <Icon size={20} className="text-hero-rose" /> {name}
                 <ArrowUpRight className="ml-auto text-hero-rose" size={18} />
               </a>
             ))}
-            <div className="pt-6">
+            <div className="max-lg:corner-clear">
               <div className="flex items-center gap-3"><FileText size={20} className="text-hero-rose" /> Resume.pdf</div>
-              <div className="flex flex-wrap gap-x-6 gap-y-1 mt-2">
+              <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
                 <button type="button" className={action} aria-expanded={isResumeOpen} aria-controls="resume-preview"
                   onClick={() => setIsResumeOpen(value => !value)}>
                   {isResumeOpen ? "Hide Resume" : "View Resume"}
@@ -148,9 +148,9 @@ export default function ContactSection() {
           )}
         </div>
 
-        <footer className="mt-16 border-t border-hero-rose/20 pt-7 flex flex-wrap justify-between items-center gap-5 text-sm text-hero-rose">
+        <footer className="corner-clear mt-7 md:mt-12 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
           <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
-          <a href="#hero" className={action}><ArrowUp size={16} /> Back to top</a>
+          <a href="#hero" className={`${action} shrink-0`}><ArrowUp size={16} /> Back to top</a>
         </footer>
       </div>
     </section>

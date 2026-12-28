@@ -1,5 +1,7 @@
 import moon from "./Drawings/IMG_6104-800.webp";
 import moonLarge from "./Drawings/IMG_6104-1600.webp";
+import bloom from "./Drawings/IMG_0017-800.webp";
+import bloomLarge from "./Drawings/IMG_0017-1600.webp";
 import toucan from "./Drawings/IMG_6105-800.webp";
 import toucanLarge from "./Drawings/IMG_6105-1600.webp";
 import deku from "./Drawings/IMG_0046-800.webp";
@@ -14,6 +16,13 @@ export const paintings = [
     label: "Digital illustration",
     alt: "Black line drawing of eyes beneath a crescent moon, with clouds and tiny stars.",
     caption: "I tucked a little night sky between the lashes.",
+  },
+  {
+    image: bloom, large: bloomLarge, width: 800, height: 600,
+    title: "In Bloom",
+    label: "Monochrome illustration",
+    alt: "A pencil-style sketch of two eyes, with a flower framing one eye and leaves tracing the brows.",
+    caption: "A little botanical twist on a portrait study.",
   },
   {
     image: toucan, large: toucanLarge, width: 600, height: 800,

@@ -12,7 +12,7 @@ export default function ProjectsSection() {
       <div className="max-w-6xl mx-auto">
         
         {/* Section Header */}
-        <div className="mb-9">
+        <div className="section-header">
           <span className="section-label">
             <span aria-hidden="true">01 • </span>/projects
           </span>
@@ -25,7 +25,7 @@ export default function ProjectsSection() {
         </div>
 
         {/* Featured Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 mb-7">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-7">
           {featuredProjects.map((project) => (
             <ProjectCard key={project.id} project={project} isFeatured={true} />
           ))}
@@ -42,7 +42,7 @@ export default function ProjectsSection() {
         <div id="more-projects" hidden={!showSecondary}>
           {showSecondary && (
             <>
-              <div className="grid md:grid-cols-2 gap-4 my-6">
+              <div className="grid md:grid-cols-2 gap-4 md:gap-6 my-6">
                 {secondaryProjects.map(project => <ProjectCard key={project.id} project={project} />)}
               </div>
               <div className="text-center">
