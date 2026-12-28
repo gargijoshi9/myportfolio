@@ -2,22 +2,22 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { achievements, certifications } from "../data/achievements";
 
-const cardStyle = "rounded-2xl border border-cream-border bg-cream-surface/75 p-5 hover:border-accent/35 hover:shadow-sm motion-safe:transition motion-safe:hover:-translate-y-1";
+const cardStyle = "panel lift p-5";
 
 export default function AchievementsSection() {
   return (
-    <section id="achievements" className="py-20 px-6 md:px-12 bg-cream-bg border-t border-cream-border">
+    <section id="achievements" className="section-shell">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-10">
-          <span className="font-mono text-xs tracking-widest text-accent">
+        <header className="mb-9">
+          <span className="section-label">
             <span aria-hidden="true">04 • </span>/achievements
           </span>
-          <h2 className="text-3xl md:text-5xl font-heading font-bold mt-2 tracking-tight leading-tight">
+          <h2 className="section-heading">
             Milestones along the <em className="font-serif text-accent">way.</em>
           </h2>
         </header>
 
-        <div className="max-w-4xl mx-auto">
+        <div className="mb-10">
           <h3 className="font-heading text-2xl font-semibold mb-8">Achievements</h3>
           <ul className="border-l border-cream-border/60 ml-6 md:ml-8">
             {achievements.map(({ title, description, icon: Icon }, index) => (
@@ -26,8 +26,8 @@ export default function AchievementsSection() {
                 initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-                className="relative pl-12 md:pl-16 pb-12 last:pb-0"
+                transition={{ duration: 0.4, delay: index * 0.05 }}
+                className="relative pl-12 md:pl-16 pb-7 last:pb-0"
               >
                 <span className="absolute left-0 -translate-x-1/2 top-1 flex items-center justify-center size-8 md:size-9 bg-cream-surface border border-cream-border rounded-full text-accent shadow-sm">
                   <Icon size={18} aria-hidden="true" />
@@ -54,7 +54,7 @@ export default function AchievementsSection() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`View Credential for ${title}`}
-                  className="mt-4 inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline underline-offset-4"
+                  className="mt-2 min-h-11 inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline underline-offset-4"
                 >
                   View Credential <ArrowUpRight size={16} aria-hidden="true" />
                 </a>

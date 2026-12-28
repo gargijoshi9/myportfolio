@@ -17,7 +17,7 @@
   --color-cream-surface: #FFFFFF;
   --color-cream-border: #E8DDD4;
   --color-text-primary: #2B1418;
-  --color-text-secondary: #8C5B62;
+  --color-text-secondary: #795057;
   
   --color-accent: #722F37;
   --color-accent-hover: #8A3A43;
@@ -40,9 +40,56 @@ body {
   background: var(--color-cream-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-cream-border);
+  background: var(--color-text-secondary);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
+}
+
+@theme {
+  --spacing-nav: 4.25rem;
+  --spacing-page: clamp(1rem, 4vw, 3rem);
+  --spacing-section: clamp(2.75rem, 5vw, 4.5rem);
+  --text-name: clamp(2.5rem, min(11.2vw, 17cqw), 6rem);
+  --text-section: clamp(2rem, 4.7vw, 3.5rem);
+  --text-project: clamp(1.25rem, 2.35vw, 1.75rem);
+  --text-copy: clamp(0.9375rem, 1.565vw, 1.0625rem);
+  --radius-panel: 1rem;
+  --shadow-panel: 0 8px 24px -12px rgb(43 20 24 / 18%);
+}
+
+@layer base {
+  html { scroll-padding-top: var(--spacing-nav); }
+  :where(nav, main, #contact) :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  :where(main, #contact) :is(p, li) { text-wrap: pretty; }
+  :where(nav, main, #contact) button:enabled { cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+}
+
+@layer components {
+  .section-shell { @apply px-page py-section border-t border-cream-border; }
+  .section-heading { @apply font-heading font-bold text-section tracking-tight leading-[1.13] mt-2 mb-4; }
+  .section-copy { @apply max-w-2xl text-copy leading-relaxed text-text-secondary; }
+  .section-label { @apply font-mono text-xs tracking-widest text-accent; }
+  .panel { @apply min-w-0 rounded-panel border border-cream-border bg-cream-surface; }
+  .lift { @apply transition duration-300 hover:shadow-panel motion-safe:hover:-translate-y-1; }
+  .tag { @apply rounded-lg bg-cream-bg text-accent font-mono text-xs px-2.5 py-1 wrap-anywhere; }
+  .pill { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-mono text-xs transition-colors; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(nav, main, #contact) * {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Allow the footer and final controls to scroll clear of the fixed corner. */
+@media (max-width: 94rem) {
+  #contact { padding-bottom: 14rem; }
+  :where(main, #contact) :focus-visible { scroll-margin-bottom: 14rem; }
 }

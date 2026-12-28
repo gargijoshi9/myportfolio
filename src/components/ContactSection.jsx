@@ -8,8 +8,8 @@ const profiles = [
   { name: "LinkedIn", icon: FaLinkedin, href: "https://www.linkedin.com/in/gargi-joshi-a9246b331/" },
   { name: "GitHub", icon: FaGithub, href: "https://github.com/gargijoshi9" },
 ];
-const field = "mt-2 w-full rounded-lg border border-hero-rose/30 bg-white/5 px-4 py-3 font-sans text-base text-white placeholder:text-white/50 focus:outline-2 focus:outline-hero-rose";
-const action = "inline-flex items-center gap-2 text-sm text-hero-rose transition-colors hover:text-white cursor-pointer";
+const field = "mt-2 w-full rounded-lg border border-hero-rose/50 bg-white/5 px-4 py-3 font-sans text-base text-white placeholder:text-white/50 focus:outline-2 focus:outline-hero-rose";
+const action = "inline-flex min-h-11 items-center gap-2 text-sm text-hero-rose transition-colors hover:text-white cursor-pointer";
 
 export default function ContactSection() {
   const [copyStatus, setCopyStatus] = useState(null);
@@ -66,13 +66,13 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-hero-bg text-white pt-20 pb-12 px-6 md:px-12">
+    <section id="contact" className="bg-hero-bg text-white pt-section pb-10 px-page">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-12">
-          <span className="font-mono text-xs tracking-widest text-hero-rose">
+        <header className="mb-9">
+          <span className="section-label text-hero-rose">
             <span aria-hidden="true">06 • </span>/contact
           </span>
-          <h2 className="text-3xl md:text-5xl font-heading font-bold mt-2 mb-4 tracking-tight leading-tight">
+          <h2 className="section-heading">
             Let's build something <em className="font-serif text-hero-rose">together.</em>
           </h2>
           <p className="max-w-2xl text-hero-rose text-base md:text-lg leading-relaxed">
@@ -125,7 +125,7 @@ export default function ContactSection() {
             ))}
             <div className="pt-6">
               <div className="flex items-center gap-3"><FileText size={20} className="text-hero-rose" /> Resume.pdf</div>
-              <div className="flex flex-wrap gap-x-6 gap-y-4 mt-5">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 mt-2">
                 <button type="button" className={action} aria-expanded={isResumeOpen} aria-controls="resume-preview"
                   onClick={() => setIsResumeOpen(value => !value)}>
                   {isResumeOpen ? "Hide Resume" : "View Resume"}
@@ -148,7 +148,7 @@ export default function ContactSection() {
           )}
         </div>
 
-        <footer className="mt-16 border-t border-hero-rose/20 pt-7 flex flex-wrap justify-between items-center gap-5 text-sm text-hero-rose md:pr-20">
+        <footer className="mt-16 border-t border-hero-rose/20 pt-7 flex flex-wrap justify-between items-center gap-5 text-sm text-hero-rose">
           <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
           <a href="#hero" className={action}><ArrowUp size={16} /> Back to top</a>
         </footer>

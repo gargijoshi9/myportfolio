@@ -26,13 +26,13 @@ export default function ArtSection() {
   }
 
   return (
-    <section id="art" className="py-20 px-6 md:px-12 bg-cream-bg border-t border-cream-border">
+    <section id="art" className="section-shell">
       <div className="max-w-6xl mx-auto">
-        <header className="mb-10">
-          <span className="font-mono text-xs tracking-widest text-accent">
+        <header className="mb-9">
+          <span className="section-label">
             <span aria-hidden="true">05 • </span>/art
           </span>
-          <h2 className="text-3xl md:text-5xl font-heading font-bold mt-2 mb-4 tracking-tight leading-tight">
+          <h2 className="section-heading">
             When the laptop closes, the <em className="font-serif text-accent">canvas</em> opens.
           </h2>
           <p className="text-text-secondary text-sm md:text-base">
@@ -40,14 +40,14 @@ export default function ArtSection() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_2.125fr] gap-4 md:gap-6 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_calc(51.52%_+_0.5rem)] gap-4 md:gap-6 items-start">
           {paintings.map((piece, i) => (
             <motion.button
               key={piece.title}
               type="button"
               aria-label={`View ${piece.title}, ${piece.label}`}
               aria-haspopup="dialog"
-              initial={reduced ? false : { opacity: 0, y: 12 }}
+              initial={reduced ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: i * 0.07 }}
@@ -55,12 +55,12 @@ export default function ArtSection() {
                 setIndex(i);
                 dialog.current.showModal();
               }}
-              className="group relative cursor-zoom-in text-left rounded-2xl overflow-hidden bg-cream-surface shadow-sm sm:first:col-span-2 sm:nth-2:row-span-2 sm:nth-2:self-center focus-visible:outline-accent"
+              className="group relative cursor-zoom-in text-left rounded-panel overflow-hidden bg-cream-surface shadow-sm sm:first:col-span-2 sm:nth-2:row-span-2 sm:nth-2:self-center focus-visible:outline-accent"
             >
               <span className="block overflow-hidden">
                 <img src={piece.image} alt={piece.alt} width={piece.width} height={piece.height}
                   loading="lazy" decoding="async"
-                  className="w-full h-auto motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" />
+                  className="w-full h-auto motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-[1.02]" />
               </span>
               <span className="block p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-linear-to-t sm:from-hero-bg sm:via-hero-bg/85 sm:to-transparent sm:text-white sm:pt-12 sm:[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity">
                 <span className="block font-mono text-xs">{piece.label}</span>
@@ -84,11 +84,11 @@ export default function ArtSection() {
         }}
       >
         <button type="button" aria-label="Close gallery" onClick={() => dialog.current.close()}
-          className={`${control} fixed top-4 right-4 z-10`}><X /></button>
+          className={`${control} absolute top-2 right-2 z-10`}><X /></button>
         {active && (
-          <figure className="w-[90vw] max-w-4xl" aria-live="polite">
+          <figure className="w-[90vw] max-w-4xl py-2" aria-live="polite">
             <img key={active.image} src={active.large} alt={active.alt}
-              className="mx-auto max-h-[62dvh] max-w-full object-contain rounded-xl" />
+              className="mx-auto max-h-[min(62dvh,calc(100dvh-10rem))] max-w-full object-contain rounded-xl" />
             <figcaption className="flex items-center justify-between gap-3 mt-4 text-center">
               <button type="button" className={control} aria-label="Previous artwork" onClick={() => move(-1)}><ArrowLeft /></button>
               <div>

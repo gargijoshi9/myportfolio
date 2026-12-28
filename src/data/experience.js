@@ -5,10 +5,11 @@ export const experiences = [
     type: "Cloud & ML Optimization, Pune",
     duration: "Aug 2026 – Oct 2026",
     bullets: [
-      "Led a six-member research team studying carbon-aware workload scheduling using approximately 20 million Azure VM readings.",
-      "Compared three time-series forecasting models using walk-forward validation. Differenced Ridge reduced mean absolute error (MAE) by 10.9% over the baseline.",
-      "Built a rule-based scheduler prototype that shifted 21 of 484 workloads to periods of lower carbon intensity.",
-      "Applied INT8 quantization to a 75K-parameter PyTorch model, cutting inference latency by 42.5% and memory use by 72.34%.",
+      "Led a six-member research team on carbon-aware cloud scheduling.",
+      "Analyzed ~20 million Azure VM readings for time-series forecasting.",
+      "Cut forecast MAE by 10.9% with Differenced Ridge in walk-forward validation.",
+      "Built a scheduler that shifted 21 of 484 workloads to lower-carbon periods.",
+      "Used INT8 quantization to cut inference latency by 42.5% and memory use by 72.34%.",
     ],
   },
   {
