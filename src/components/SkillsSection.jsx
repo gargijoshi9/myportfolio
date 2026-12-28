@@ -1,55 +1,75 @@
 import { useState } from "react";
-import { skillGroups } from "../data/skills";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { projects } from "../data/projects";
+import { experiences } from "../data/experience";
+import { keys } from "../data/skillsKeyboard";
+import SkillsKeyboard from "./SkillsKeyboard";
+import "../styles/skillsKeyboard.css";
 
-export default function SkillsSection() {
-  const [active, setActive] = useState(null);
-  const [hovered, setHovered] = useState(null);
+function SkillDetails({ skill }) {
+  const reduced = useReducedMotion();
+  const links = [
+    ...skill.relatedProjects.map(slug => projects.find(p => p.slug === slug)),
+    ...skill.relatedExperiences.map(id => experiences.find(e => e.id === id)),
+  ].filter(Boolean).slice(0, 4);
+
+  function showExperience(item) {
+    // The existing experience selector renders its buttons in data order.
+    const buttons = document.querySelectorAll("#experience button[aria-pressed]");
+    buttons[experiences.indexOf(item)]?.click();
+  }
 
   return (
-    <section id="skills" aria-label="Technical Skills" className="section-shell">
-      <div className="max-w-6xl mx-auto">
-        <header className="section-header">
-          <span className="section-label">
-            <span aria-hidden="true">03 • </span>/skills
-          </span>
-          <h2 className="section-heading">
-            The tools behind the <em className="font-serif text-accent">work.</em>
-          </h2>
-          <p className="text-text-secondary text-sm md:text-base">
-            From training models to deploying applications.
-          </p>
-        </header>
+    <div aria-live="polite" aria-atomic="true" className="mt-11 min-h-48 sm:min-h-36 lg:min-h-24">
+      <motion.div key={skill.id} initial={reduced ? false : { opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.17 }}
+        className="grid gap-3 lg:grid-cols-[auto_1fr_44%] lg:gap-6">
+        <span className="font-mono text-xs text-accent lg:pt-2">$ used_in</span>
+        <div>
+          <h3 className="font-heading text-xl font-bold">{skill.name}</h3>
+          <p className="text-sm text-text-secondary leading-relaxed">{skill.description}</p>
+        </div>
+        {links.length > 0 && (
+          <div className="flex flex-wrap gap-2 content-start lg:justify-end">
+            {links.map(item => {
+              const label = <>{item.title ?? item.shortCompanyName}<ArrowUpRight size={13} aria-hidden="true" /></>;
+              return item.slug ? (
+                <Link key={item.slug} className="skill-link" to={"/projects/" + item.slug}>{label}</Link>
+              ) : (
+                <a key={item.id} className="skill-link" href="#experience"
+                  onClick={() => showExperience(item)}>{label}</a>
+              );
+            })}
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
-          {skillGroups.map(({ category, icon: Icon, skills }) => (
-            <div key={category} className="min-w-0">
-              <h3 className="flex items-center gap-3 font-heading text-xl font-semibold mb-3">
-                <Icon aria-hidden="true" size={20} strokeWidth={1.7} className="text-accent" />
-                {category}
-              </h3>
-              <ul className="flex flex-wrap gap-1.5">
-                {skills.map(({ name, icon: SkillIcon }) => (
-                  <li key={name}>
-                    <button
-                      type="button"
-                      aria-label={name}
-                      onFocus={() => setActive(name)}
-                      onClick={() => setActive(name)}
-                      onBlur={() => setActive(null)}
-                      onMouseEnter={() => setHovered(name)}
-                      onMouseLeave={() => setHovered(null)}
-                      className="flex size-11 items-center justify-center rounded-lg border border-cream-border bg-cream-surface/70 text-accent transition-colors hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-accent"
-                    >
-                      <SkillIcon size={24} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p aria-hidden="true" className="mt-1 min-h-5 font-mono text-xs text-accent">
-                {skills.find(({ name }) => name === (hovered ?? active))?.name}
-              </p>
-            </div>
-          ))}
+export default function SkillsSection() {
+  const [selected, setSelected] = useState(keys[0]);
+  return (
+    <section id="skills" aria-label="Technical Skills" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
+      <div className="max-w-6xl mx-auto">
+        <header>
+          <span className="section-label"><span aria-hidden="true">03 • </span>/skills</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
+            <h2 className="section-heading mb-0 md:mb-0">
+              The tools behind the <em className="font-serif text-accent">work.</em>
+            </h2>
+            <p className="font-mono text-xs text-text-secondary">↳ press a key to explore</p>
+          </div>
+        </header>
+        <div className="relative max-w-[1000px] mx-auto mt-[68px]">
+          {/* Future pixel cat — position above keyboard here, right: 65px, top: -65px */}
+          <SkillsKeyboard selected={selected} onSelect={setSelected} />
+          <SkillDetails skill={selected} />
+          <ul className="skill-legend">
+            <li>Category</li><li>Selected skill</li><li>Technology</li>
+          </ul>
         </div>
       </div>
     </section>
