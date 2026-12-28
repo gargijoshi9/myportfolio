@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, CalendarDays, Trophy, Video } from "lucide-react";
+import { ArrowUpRight, ExternalLink, CalendarDays, Trophy, Video } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import ProjectImage from "./ProjectImage";
@@ -46,7 +46,7 @@ export function ProjectLinks({ project, details }) {
   );
 }
 
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, carousel = false }) {
   const reduced = useReducedMotion();
   const location = useLocation();
   const path = "/projects/" + project.slug;
@@ -54,9 +54,11 @@ export default function ProjectCard({ project }) {
   const remaining = project.stack.length - stack.length;
   const state = { from: location.pathname + location.search };
   return (
-    <motion.article initial={reduced ? false : { y: 8 }} whileInView={{ y: 0 }}
+    <motion.article initial={carousel || reduced ? false : { y: 8 }} whileInView={{ y: 0 }}
       viewport={{ once: true }} transition={{ duration: 0.25 }}
-      className="panel flex flex-col gap-3 p-4 lg:p-5 wrap-anywhere">
+      className={`panel flex flex-col gap-3 wrap-anywhere ${carousel
+        ? "h-full rounded-[18px] p-4 sm:p-6"
+        : "p-4 lg:p-5"}`}>
       <header>
         <h3 className="font-heading font-bold text-2xl tracking-tight">{project.title}</h3>
         <ProjectMeta project={project} />
@@ -74,8 +76,8 @@ export default function ProjectCard({ project }) {
         </ul>
         <ProjectLinks project={project} />
         <Link to={path} state={state} aria-label={`Explore Project ↗ ${project.title}`}
-          className="pill mt-1 w-full bg-accent text-white hover:bg-accent-hover focus-visible:outline-accent">
-          Explore Project ↗
+          className={`pill mt-1 w-full bg-accent text-white hover:bg-accent-hover focus-visible:outline-accent ${carousel ? "rounded-xl" : ""}`}>
+          Explore Project {carousel ? <ArrowUpRight size={16} /> : "↗"}
         </Link>
       </div>
     </motion.article>

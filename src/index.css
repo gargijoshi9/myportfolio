@@ -118,3 +118,19 @@ body {
     width: calc(100% - 2 * var(--spacing-page));
   }
 }
+
+@layer components {
+  .project-track {
+    margin-inline: calc(-1 * var(--spacing-page));
+    grid-template-columns: min(90vw, clamp(25.25rem, 30vw, 28.25rem));
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior-x: contain;
+  }
+
+  .project-arrow {
+    @apply grid size-11 place-items-center rounded-full border border-accent/30
+      transition hover:bg-accent hover:text-white motion-safe:active:scale-95
+      focus-visible:outline-accent;
+  }
+}
