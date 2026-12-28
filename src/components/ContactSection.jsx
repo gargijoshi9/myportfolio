@@ -1,64 +1,40 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, Code, FileText, ArrowUpRight, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Download, FileText, LoaderCircle, Mail } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
 import resumePdf from "../data/Gargi_Resume.pdf";
 
-const GithubIcon = ({ className, ...props }) => (
-  <svg
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth="2"
-    fill="none"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    {...props}
-  >
-    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-  </svg>
-);
-
-const LinkedinIcon = ({ className, ...props }) => (
-  <svg
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth="2"
-    fill="none"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    {...props}
-  >
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect x="2" y="9" width="4" height="12" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-);
-
+const email = "gargijoshi0902@gmail.com";
+const profiles = [
+  { name: "LinkedIn", icon: FaLinkedin, href: "https://www.linkedin.com/in/gargi-joshi-a9246b331/" },
+  { name: "GitHub", icon: FaGithub, href: "https://github.com/gargijoshi9" },
+];
+const field = "mt-2 w-full rounded-lg border border-hero-rose/30 bg-white/5 px-4 py-3 font-sans text-base text-white placeholder:text-white/50 focus:outline-2 focus:outline-hero-rose";
+const action = "inline-flex items-center gap-2 text-sm text-hero-rose transition-colors hover:text-white cursor-pointer";
 
 export default function ContactSection() {
-  const currentYear = new Date().getFullYear();
-
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [formStatus, setFormStatus] = useState(null); // null, 'sending', 'success', 'error'
+  const [copyStatus, setCopyStatus] = useState(null);
+  const [formStatus, setFormStatus] = useState(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const sending = formStatus === "sending";
 
-  const handleContactClick = (e, contact) => {
-    if (contact.name === "/EMAIL") {
-      e.preventDefault();
-      navigator.clipboard.writeText("gargijoshi0902@gmail.com");
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-      
-      // Fallback: trigger mailto compose window
-      window.location.href = contact.href;
-    } else if (contact.name === "/RESUME.PDF") {
-      setIsResumeOpen(!isResumeOpen);
+  useEffect(() => {
+    if (!copyStatus) return;
+    const timer = setTimeout(() => setCopyStatus(null), 3000);
+    return () => clearTimeout(timer);
+  }, [copyStatus]);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyStatus("Email copied.");
+    } catch {
+      setCopyStatus("Select the email address to copy it manually.");
     }
-  };
+  }
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const formData = new FormData(e.target);
 
     // Honeypot check
@@ -77,7 +53,7 @@ export default function ContactSection() {
         body: formData,
       });
       const data = await response.json();
-      if (data.success) {
+      if (response.ok && data.success) {
         setFormStatus("success");
         e.target.reset();
       } else {
@@ -89,232 +65,93 @@ export default function ContactSection() {
     }
   };
 
-  const contacts = [
-    {
-      name: "/EMAIL",
-      href: "mailto:gargijoshi0902@gmail.com",
-      icon: <Mail className="w-5 h-5 text-hero-rose" />,
-      desc: "Get in touch directly"
-    },
-    {
-      name: "/LINKEDIN",
-      href: "https://www.linkedin.com/in/gargi-joshi-a9246b331/",
-      icon: <LinkedinIcon className="w-5 h-5 text-hero-rose" />,
-      desc: "Connect professionally"
-    },
-    {
-      name: "/GITHUB",
-      href: "https://github.com/gargijoshi9",
-      icon: <GithubIcon className="w-5 h-5 text-hero-rose" />,
-      desc: "Explore repositories"
-    },
-    {
-      name: "/RESUME.PDF",
-      href: resumePdf,
-      icon: <FileText className="w-5 h-5 text-hero-rose" />,
-      desc: isResumeOpen ? "Click to collapse preview" : "Click to view preview"
-    }
-  ];
-
   return (
-    <section id="contact" className="relative bg-hero-bg text-hero-text py-20 px-6 md:px-12 border-t border-accent/20">
-      {/* Container */}
-      <div className="max-w-6xl mx-auto flex flex-col justify-between min-h-[500px]">
-        {/* Contact Info Header */}
-        <div className="mb-12 text-center md:text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h2 className="text-3xl md:text-5xl font-heading font-bold mb-4 tracking-tight">
-              Let's build something <span className="italic font-serif text-hero-rose">odd</span> together.
-            </h2>
-            <p className="max-w-xl text-hero-rose/80 font-sans text-base md:text-lg leading-relaxed mx-auto md:mx-0">
-              Research collaborations, internship intros, or a chat about Tea & Cats my inbox is open.
-            </p>
-          </motion.div>
-        </div>
+    <section id="contact" className="bg-hero-bg text-white pt-20 pb-12 px-6 md:px-12">
+      <div className="max-w-6xl mx-auto">
+        <header className="mb-12">
+          <span className="font-mono text-xs tracking-widest text-hero-rose">
+            <span aria-hidden="true">06 • </span>/contact
+          </span>
+          <h2 className="text-3xl md:text-5xl font-heading font-bold mt-2 mb-4 tracking-tight leading-tight">
+            Let's build something <em className="font-serif text-hero-rose">together.</em>
+          </h2>
+          <p className="max-w-2xl text-hero-rose text-base md:text-lg leading-relaxed">
+            Whether it's an internship opportunity, a research collaboration, or a conversation about AI, art or cats, I'd love to hear from you.
+          </p>
+        </header>
 
-        {/* Contact Main Grid (Form + Links) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-20 max-w-5xl w-full mx-auto items-stretch">
-          {/* Contact Form Column (60% / col-span-7) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="lg:col-span-7 w-full flex"
-          >
-            <form onSubmit={handleFormSubmit} className="flex flex-col gap-6 p-6 md:p-8 border border-hero-rose/25 bg-hero-bg/50 rounded-xl w-full">
-              {/* Botcheck Honeypot */}
-              <input type="text" name="botcheck" className="hidden" style={{ display: "none" }} />
-              
-              <div className="flex flex-col">
-                <label htmlFor="name" className="font-mono text-xs font-semibold tracking-wider text-hero-rose mb-2">
-                  /NAME
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  className="px-4 py-3 bg-[#3a1418] border border-hero-rose/25 focus:border-hero-rose focus:ring-1 focus:ring-hero-rose text-white rounded-lg outline-none font-sans transition-all duration-200"
-                  placeholder="Enter your name"
-                />
-              </div>
+        <div className="grid lg:grid-cols-[3fr_2fr] gap-10 lg:gap-20">
+          <form onSubmit={handleFormSubmit} onInput={() => !sending && setFormStatus(null)}
+            className="flex flex-col gap-5 font-mono text-sm text-hero-rose">
+            <input type="text" name="botcheck" hidden autoComplete="off" />
+            <label>Name
+              <input name="name" autoComplete="name" required readOnly={sending} className={field} placeholder="Your name" />
+            </label>
+            <label>Email
+              <input type="email" name="email" autoComplete="email" required readOnly={sending} className={field} placeholder="you@example.com" />
+            </label>
+            <label>Message
+              <textarea name="message" required readOnly={sending} rows={4} className={field} placeholder="What's on your mind?" />
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="submit" disabled={sending} className="inline-flex gap-2 items-center rounded-full px-6 py-3 bg-hero-rose text-hero-bg font-semibold hover:bg-white transition-colors cursor-pointer disabled:cursor-wait">
+                {sending ? <>Sending… <LoaderCircle size={18} className="animate-spin" /></> : <>Send Message <ArrowUpRight size={18} /></>}
+              </button>
+              <p role="status" className="font-sans text-white">
+                {formStatus === "success" && "Message sent! Thanks for reaching out."}
+                {formStatus === "error" && <>Message couldn’t be sent. Try again or <a href={`mailto:${email}`} className="underline">email me directly</a>.</>}
+              </p>
+            </div>
+          </form>
 
-              <div className="flex flex-col">
-                <label htmlFor="email" className="font-mono text-xs font-semibold tracking-wider text-hero-rose mb-2">
-                  /EMAIL
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  className="px-4 py-3 bg-[#3a1418] border border-hero-rose/25 focus:border-hero-rose focus:ring-1 focus:ring-hero-rose text-white rounded-lg outline-none font-sans transition-all duration-200"
-                  placeholder="your.email@example.com"
-                />
-              </div>
-
-              <div className="flex flex-col">
-                <label htmlFor="message" className="font-mono text-xs font-semibold tracking-wider text-hero-rose mb-2">
-                  /MESSAGE
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={4}
-                  className="px-4 py-3 bg-[#3a1418] border border-hero-rose/25 focus:border-hero-rose focus:ring-1 focus:ring-hero-rose text-white rounded-lg outline-none font-sans transition-all duration-200 resize-none"
-                  placeholder="Write your message here..."
-                />
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <button
-                  type="submit"
-                  disabled={formStatus === "sending"}
-                  className="px-6 py-2.5 bg-hero-rose text-hero-bg font-mono text-xs font-bold rounded-full hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-250 flex items-center justify-center space-x-1.5 shadow-md cursor-pointer"
-                >
-                  <span>{formStatus === "sending" ? "sending..." : "send_message()"}</span>
+          <div className="divide-y divide-hero-rose/20">
+            <div className="pb-6">
+              <div className="flex items-center gap-3 text-hero-rose"><Mail size={20} /> Email</div>
+              <div className="flex items-center justify-between gap-2 mt-2">
+                <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text">{email}</a>
+                <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"
+                  className="p-3 rounded-full bg-white/5 hover:bg-white/15 cursor-pointer text-hero-rose">
+                  {copyStatus === "Email copied." ? <Check size={18} /> : <Copy size={18} />}
                 </button>
-
-                {formStatus === "success" && (
-                  <span className="text-green-400 font-mono text-xs flex items-center">
-                    ✓ got it — I'll reply soon.
-                  </span>
-                )}
-
-                {formStatus === "error" && (
-                  <span className="text-red-400 font-mono text-xs flex items-center">
-                    ✗ something broke — email me directly.
-                  </span>
-                )}
               </div>
-            </form>
-          </motion.div>
-
-          {/* Links Column (40% / col-span-5) */}
-          <div className="lg:col-span-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 h-full">
-              {contacts.map((contact, index) => {
-                const isResume = contact.name === "/RESUME.PDF";
-                const CardComponent = isResume ? motion.div : motion.a;
-                return (
-                  <CardComponent
-                    key={contact.name}
-                    href={isResume ? undefined : contact.href}
-                    target={isResume ? undefined : (contact.href.startsWith("mailto:") ? undefined : "_blank")}
-                    rel={isResume ? undefined : (contact.href.startsWith("mailto:") ? undefined : "noopener noreferrer")}
-                    onClick={(e) => handleContactClick(e, contact)}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
-                    whileHover={{ y: -4, borderColor: "rgba(232, 180, 188, 0.6)", backgroundColor: "rgba(58, 20, 24, 0.9)" }}
-                    className="flex flex-col items-center justify-center text-center p-6 border border-hero-rose/25 bg-hero-bg/50 rounded-xl transition-all duration-200 group min-h-[140px] lg:h-full relative cursor-pointer select-none"
-                  >
-                    <div className="absolute top-4 right-4 z-10">
-                      {isResume ? (
-                        <a
-                          href={contact.href}
-                          download="Gargi_Joshi_Resume.pdf"
-                          onClick={(e) => e.stopPropagation()}
-                          className="p-1.5 hover:bg-hero-rose/25 rounded transition-all duration-250 group/download inline-flex items-center justify-center"
-                          title="Download Resume"
-                        >
-                          <Download className="w-4 h-4 text-hero-rose/60 group-hover/download:text-hero-rose transition-colors duration-200" />
-                        </a>
-                      ) : (
-                        <ArrowUpRight className="w-4 h-4 text-hero-rose/40 group-hover:text-hero-rose transition-colors duration-200" />
-                      )}
-                    </div>
-                    <div className="p-2.5 bg-hero-bg border border-hero-rose/10 rounded-full mb-3">
-                      {contact.icon}
-                    </div>
-                    <div>
-                      <span className="font-mono text-sm font-semibold tracking-wider text-hero-rose block mb-1">
-                        {contact.name}
-                      </span>
-                      <span className="text-hero-text/60 text-xs font-sans">
-                        {contact.name === "/EMAIL" && copiedEmail ? (
-                          <span className="text-green-400 font-semibold font-mono">Copied to clipboard!</span>
-                        ) : (
-                          contact.desc
-                        )}
-                      </span>
-                    </div>
-                  </CardComponent>
-                );
-              })}
+              <p role="status" className="text-sm text-hero-rose">{copyStatus}</p>
             </div>
-          </div>
-        </div>
-
-        {/* Resume Preview Iframe */}
-        {isResumeOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="w-full max-w-5xl mx-auto mb-16 border border-hero-rose/25 bg-hero-bg/30 rounded-xl p-2 overflow-hidden shadow-2xl"
-          >
-            <div className="flex justify-between items-center px-4 py-2 border-b border-hero-rose/10 mb-2">
-              <span className="font-mono text-xs text-hero-rose/80">
-                Gargi_Joshi_Resume.pdf
-              </span>
-              <a
-                href={resumePdf}
-                download="Gargi_Joshi_Resume.pdf"
-                className="font-mono text-xs text-hero-rose hover:text-white flex items-center space-x-1 transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Copy</span>
+            {profiles.map(({ name, href, icon: Icon }) => (
+              <a key={name} href={href} target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-3 py-6 hover:text-hero-rose transition-colors">
+                <Icon size={20} className="text-hero-rose" /> {name}
+                <ArrowUpRight className="ml-auto text-hero-rose" size={18} />
               </a>
+            ))}
+            <div className="pt-6">
+              <div className="flex items-center gap-3"><FileText size={20} className="text-hero-rose" /> Resume.pdf</div>
+              <div className="flex flex-wrap gap-x-6 gap-y-4 mt-5">
+                <button type="button" className={action} aria-expanded={isResumeOpen} aria-controls="resume-preview"
+                  onClick={() => setIsResumeOpen(value => !value)}>
+                  {isResumeOpen ? "Hide Resume" : "View Resume"}
+                  <ChevronDown size={16} className={isResumeOpen ? "rotate-180" : ""} />
+                </button>
+                <a className={action} href={resumePdf} download="Gargi_Joshi_Resume.pdf">Download Resume <Download size={16} /></a>
+              </div>
             </div>
-            <div className="w-full h-[600px] md:h-[800px] rounded-lg overflow-hidden bg-[#2b1013]">
-              <iframe
-                src={`${resumePdf}#toolbar=1`}
-                className="w-full h-full border-none"
-                title="Gargi Joshi Resume Preview"
-              />
-            </div>
-          </motion.div>
-        )}
-
-        {/* Footer info */}
-        <div className="border-t border-hero-rose/15 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs md:text-sm text-hero-rose/65">
-          <div className="flex items-center space-x-2">
-            <span className="text-white">$</span>
-            <span>echo "made with tea, terminals, and one very persistent cat."</span>
-          </div>
-          <div>
-            &copy; {currentYear} Gargi Joshi. All rights reserved.
           </div>
         </div>
+
+        <div id="resume-preview" hidden={!isResumeOpen} className="mt-8">
+          {isResumeOpen && (
+            <>
+              <a href={resumePdf} target="_blank" rel="noopener noreferrer" className={action}>
+                Open PDF in a new tab <ArrowUpRight size={16} />
+              </a>
+              <iframe src={resumePdf} className="w-full h-[75dvh] mt-3 rounded-xl" title="Gargi Joshi Resume Preview" />
+            </>
+          )}
+        </div>
+
+        <footer className="mt-16 border-t border-hero-rose/20 pt-7 flex flex-wrap justify-between items-center gap-5 text-sm text-hero-rose md:pr-20">
+          <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
+          <a href="#hero" className={action}><ArrowUp size={16} /> Back to top</a>
+        </footer>
       </div>
     </section>
   );
