@@ -1,35 +1,39 @@
-import drawing1 from "./Drawings/IMG_6104.JPG";
-import drawing2 from "./Drawings/IMG_0046.PNG";
-import drawing3 from "./Drawings/IMG_3745.JPG";
-import drawing4 from "./Drawings/IMG_6105.png";
+import moon from "./Drawings/IMG_6104-800.webp";
+import moonLarge from "./Drawings/IMG_6104-1600.webp";
+import toucan from "./Drawings/IMG_6105-800.webp";
+import toucanLarge from "./Drawings/IMG_6105-1600.webp";
+import deku from "./Drawings/IMG_0046-800.webp";
+import dekuLarge from "./Drawings/IMG_0046-1600.webp";
+import pikachu from "./Drawings/IMG_3745-800.webp";
+import pikachuLarge from "./Drawings/IMG_3745-1600.webp";
 
 export const paintings = [
   {
-    id: 1,
-    image: drawing1,
-    title: "Untitled",
-    label: "/digital art — piece #1",
-    caption: "A study of digital drawing, strokes, and color tones."
+    image: moon, large: moonLarge, width: 800, height: 600,
+    title: "Under a Crescent Moon",
+    label: "Digital illustration",
+    alt: "Black line drawing of eyes beneath a crescent moon, with clouds and tiny stars.",
+    caption: "I tucked a little night sky between the lashes.",
   },
   {
-    id: 2,
-    image: drawing4,
-    title: "Untitled",
-    label: "/paintings — canvas #1",
-    caption: "Study of light and forms. Acrylic on board."
+    image: toucan, large: toucanLarge, width: 600, height: 800,
+    title: "A Splash of Yellow",
+    label: "Acrylic on board",
+    alt: "A black toucan with a bright yellow bill perched among broad green leaves.",
+    caption: "My favorite part is how that yellow beak cuts through all the green.",
   },
   {
-    id: 3,
-    image: drawing2,
+    image: deku, large: dekuLarge, width: 600, height: 800,
     title: "Deku",
-    label: "/digital art — piece #2",
-    caption: "A digital drawing of Deku from My Hero Academia (MHA)."
+    label: "Digital illustration",
+    alt: "A tiny, smiling Deku with tousled green hair against a wash of pink.",
+    caption: "I gave him tiny boots and a whole lot of hair.",
   },
   {
-    id: 4,
-    image: drawing3,
+    image: pikachu, large: pikachuLarge, width: 600, height: 800,
     title: "Pikachu",
-    label: "/drawings — Age 3",
-    caption: "Drawn at age 3. A very special, slightly abstract take on Pikachu."
-  }
+    label: "Childhood drawing · Age 3",
+    alt: "A yellow pencil drawing of Pikachu with red cheeks and PI KACHOO written underneath.",
+    caption: "I was three. Back then, I spelled it “PI KACHOO.”",
+  },
 ];

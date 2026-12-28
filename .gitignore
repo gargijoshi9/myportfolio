@@ -25,3 +25,7 @@ dist-ssr
 
 # Local portfolio reference
 /PORTFOLIO_CONTEXT.md
+
+# Keep original gallery images local
+/src/data/Drawings/*.[Pp][Nn][Gg]
+/src/data/Drawings/*.[Jj][Pp][Gg]
