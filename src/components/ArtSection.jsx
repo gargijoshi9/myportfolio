@@ -25,7 +25,7 @@ export default function ArtSection() {
         {/* Section Header */}
         <div className="mb-12 border-b border-cream-border pb-6">
           <span className="font-mono text-xs tracking-widest text-text-secondary uppercase">
-            /04 • painting & digital art
+            /05 • painting & digital art
           </span>
           <h2 className="text-3xl md:text-5xl font-heading font-bold text-text-primary mt-2 mb-4 tracking-tight leading-tight">
             When the laptop closes, <span className="italic font-serif text-accent">canvas</span> opens.

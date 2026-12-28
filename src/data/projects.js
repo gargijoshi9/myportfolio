@@ -1,38 +1,16 @@
 export const featuredProjects = [
   {
     id: "01",
-    title: "Nexus Ops",
-    subtitle: "Multi-Tenant Enterprise Portal",
-    type: "Enterprise System",
-    problem:
-      "Enterprise systems face tenant data leakage risks (BOLA) and lack unified access control across distributed teams.",
-    myMove:
-      "Engineered 25+ APIs with 5-role RBAC, tenant-scoped controls, secure invitations, and Redis-backed device session revocation.",
-    outcome:
-      "Zero cross-tenant data leaks, append-only audit logging, and 10 automated test suites with 172 assertions.",
-    stack: [
-      "Next.js",
-      "TypeScript",
-      "PostgreSQL",
-      "Prisma ORM",
-      "Redis",
-      "NextAuth"
-    ],
-    liveUrl: "https://unified-workspace.vercel.app/",
-    githubUrl: "https://github.com/gargijoshi9/unified-workspace"
-  },
-  {
-    id: "02",
     title: "MuleRadar",
-    subtitle: "AI Mule Detection Platform",
-    type: "Group Project",
+    subtitle: "AI-Powered Money Mule Detection",
+    type: "Machine Learning / FinTech",
     badge: "BOI 2026 · Phase II Finalist, Top 31 Nationwide",
     problem:
-      "Money mule fraud hides in legitimate-looking transactions, with fraud rates as low as 0.89%.",
+      "Money mule accounts hide among legitimate banking transactions, making fraud detection challenging with only 0.89% fraudulent accounts.",
     myMove:
-      "Built an ensemble model (XGBoost, LightGBM, CatBoost, Isolation Forest) with GNNs for fraud rings and LSTMs for transaction sequences.",
+      "Reduced 3,896 features to 94 predictors and trained an ensemble of XGBoost, LightGBM, CatBoost and Isolation Forest with SHAP-based explainability.",
     outcome:
-      "Achieved 0.9802 ROC-AUC and 0.7966 PR-AUC with SHAP explanations and human-in-the-loop audit trails.",
+      "Achieved 0.9802 ROC-AUC and 0.7966 PR-AUC, enabling explainable fraud detection and account-level risk assessment.",
     stack: [
       "Python",
       "FastAPI",
@@ -41,193 +19,279 @@ export const featuredProjects = [
       "LightGBM",
       "CatBoost",
       "SHAP",
-      "Isolation Forest"
+      "Isolation Forest",
     ],
     liveUrl: null,
-    githubUrl: "https://github.com/gargijoshi9/BOI"
+    githubUrl: "https://github.com/gargijoshi9/BOI",
+  },
+  {
+    id: "02",
+    title: "Glucose Forecasting",
+    subtitle: "Personalized Blood Glucose Prediction",
+    type: "Time-Series ML / Healthcare",
+    isInProgress: true,
+    problem:
+      "Blood glucose fluctuations in Type 1 Diabetes are influenced by individual physiological and hormonal patterns, making accurate short-term prediction challenging.",
+    myMove:
+      "Built a forecasting pipeline using 142,511 wearable sensor readings, engineering temporal and cycle-related features across 30, 60 and 120-minute horizons.",
+    outcome:
+      "XGBoost reduced forecasting error by 17% and 19% at 30 and 60 minutes respectively, with chronological validation and 14 automated tests.",
+    stack: [
+      "Python",
+      "XGBoost",
+      "Scikit-learn",
+      "Pandas",
+      "NumPy",
+      "Time-Series Analysis",
+      "Pytest",
+    ],
+    liveUrl: null,
+    githubUrl: "https://github.com/gargijoshi9/bg-forecasting",
   },
   {
     id: "03",
-    title: "QuantumLab",
-    subtitle: "Quantum Learning Platform (SIH 2026)",
-    type: "EdTech / Quantum Computing",
+    title: "MediMitra",
+    subtitle: "Smart Medication & Caregiver Assistant",
+    type: "Healthcare / Cloud Engineering",
+    badge: "WeMakeDevs × AWS Winter Hackathon",
     problem:
-      "Abstract quantum concepts (qubits, superposition, gates) are difficult to grasp without interactive feedback and rigorous verification.",
+      "Elderly individuals living independently often miss medication doses, struggle with complex schedules and lack timely caregiver support.",
     myMove:
-      "Built a full-stack platform with Qiskit Aer simulation (up to 8 qubits), Three.js Bloch Sphere & Q-Sphere visualizers, and an AI tutor with circuit verification.",
+      "Built a medication assistant with photo-based reminders, spoken instructions, dose tracking, caregiver alerts and weather-aware support using AWS serverless services.",
     outcome:
-      "Interactive 128–8192 shot sampling, IRT + BKT adaptive assessment engine, and verified circuit facts prior to LLM responses.",
+      "Deployed a working PWA with automated minute-level reminder processing, browser push notifications and synchronized patient-caregiver updates.",
     stack: [
-      "Python",
-      "FastAPI",
       "React",
       "TypeScript",
-      "Qiskit",
-      "LLM",
-      "Three.js"
+      "FastAPI",
+      "AWS Lambda",
+      "Amazon EventBridge",
+      "CloudWatch",
+      "Web Push API",
+      "PWA",
     ],
-    liveUrl: "https://corkscrew-sih-26.vercel.app/",
-    githubUrl: "https://github.com/gargijoshi9/corkscrew"
+    liveUrl: "https://winter-hacks.vercel.app/",
+    githubUrl: null,
   },
   {
     id: "04",
-    title: "MetricWatch",
-    subtitle: "Business Metric Monitoring & Anomaly Detection",
-    type: "AI / Analytics",
-    isInProgress: true,
-    problem:
-      "Business teams need to detect unusual changes in important metrics and understand potential causes quickly.",
-    myMove:
-      "Built a monitoring pipeline that processes CSV/Excel data, detects anomalies using statistical baselines and z-scores, and uses an LLM to explain findings.",
-    outcome:
-      "An AI-assisted metric-monitoring workflow that combines statistical anomaly detection with understandable explanations.",
-    stack: [
-      "Python",
-      "FastAPI",
-      "Pandas",
-      "NumPy",
-      "Scikit-learn",
-      "LLM"
-    ],
-    liveUrl: null,
-    githubUrl: "https://github.com/gargijoshi9/metricwatch"
-  }
-];
-
-export const secondaryProjects = [
-  {
-    id: "05",
-    title: "ExoScope",
-    subtitle: "Exoplanet Detection Using Machine Learning",
-    type: "ML / Astrophysics",
-    description:
-      "Machine learning model pipeline trained on planetary transit photometry datasets to identify exoplanet candidates and filter false positives with high precision.",
-    stack: [
-      "Python",
-      "Scikit-learn",
-      "LightGBM",
-      "Pandas",
-      "NumPy"
-    ],
-    liveUrl: null,
-    githubUrl: "https://github.com/gargijoshi9/exoplanet-detection"
-  },
-  {
-    id: "06",
-    title: "SlothMode",
-    subtitle: "Local-AI Productivity Assistant",
-    type: "Personal Project",
-    description:
-      "A gentle, local-AI assisted task planner combating task paralysis and burnout by breaking tasks into bite-sized subtasks and scheduling them around routines using Ollama & Gemma 3.",
-    stack: [
-      "React",
-      "TypeScript",
-      "Vite",
-      "Node.js",
-      "Express.js",
-      "Ollama"
-    ],
-    liveUrl: null,
-    githubUrl: "https://github.com/gargijoshi9/SlothMode"
-  },
-  {
-    id: "07",
-    title: "CineMatch",
-    subtitle: "Semantic AI Movie Recommender",
-    type: "Personal Project",
-    description:
-      "Built a semantic recommender with SentenceTransformers compressing a 23M+ cell matrix via BZ2, delivering fast, context-aware recommendations for 4,800+ movies.",
-    stack: [
-      "Python",
-      "SentenceTransformers",
-      "Scikit-learn",
-      "Pandas",
-      "Streamlit",
-      "OMDb API"
-    ],
-    liveUrl: "https://netfilx-movies-recommender.streamlit.app/",
-    githubUrl: "https://github.com/gargijoshi9/netflix-recommender"
-  },
-  {
-    id: "08",
     title: "MSME-360",
-    subtitle: "Unified Enterprise Platform",
-    type: "Group Project",
-    description:
-      "Small businesses juggle invoices, vendors, and inventory across disconnected systems. Built an AI-powered RAG assistant, OCR invoice pipeline, and Google Sheets ↔ MongoDB sync for automated invoice processing.",
+    subtitle: "AI-Powered Enterprise Automation Platform",
+    type: "Generative AI / Full Stack",
+    problem:
+      "Small businesses manage invoices, inventory and financial records across disconnected systems, making business insights difficult to access.",
+    myMove:
+      "Built a RAG-based AI assistant, an OCR-to-LLM invoice processing pipeline and bidirectional MongoDB–Google Sheets synchronization with tenant isolation.",
+    outcome:
+      "Enabled natural language queries over business records, automated invoice extraction and centralized operations within a multi-tenant SaaS platform.",
     stack: [
       "React",
       "TypeScript",
       "Node.js",
       "Express.js",
       "MongoDB",
+      "Vector Search",
       "Groq API",
       "Tesseract.js",
       "Google Sheets API",
-      "Tailwind CSS"
     ],
     liveUrl: "https://pbl-project-7.onrender.com/",
-    githubUrl: "https://github.com/reva-32/pbl_project"
+    githubUrl: "https://github.com/reva-32/pbl_project",
+  },
+  {
+    id: "05",
+    title: "Nexus Ops",
+    subtitle: "Multi-Tenant Enterprise Portal",
+    type: "Full Stack / System Design",
+    problem:
+      "Enterprise systems face tenant data leakage risks (BOLA) and lack unified access control across distributed teams.",
+    myMove:
+      "Engineered 25+ APIs with five-role RBAC, tenant-scoped authorization, secure invitations and Redis-backed device session revocation.",
+    outcome:
+      "Implemented secure cross-organization collaboration, append-only audit logging and 10 automated test suites with 172 assertions.",
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma ORM",
+      "Redis",
+      "NextAuth",
+    ],
+    liveUrl: "https://unified-workspace.vercel.app/",
+    githubUrl: "https://github.com/gargijoshi9/unified-workspace",
+  },
+  {
+    id: "06",
+    title: "ShopPilot AI",
+    subtitle: "Intelligent Commerce & Restocking Agent",
+    type: "Agentic AI / Full Stack",
+    problem:
+      "Recurring purchases require users to manually track supplies, compare alternatives and manage spending across changing product availability.",
+    myMove:
+      "Built an AI agent that converts natural language instructions into purchasing policies, validates structured LLM outputs and recommends suitable product substitutes.",
+    outcome:
+      "Enabled automated restocking decisions, budget-aware product selection and PayPal Sandbox checkout with deterministic fallbacks for unreliable AI responses.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Gemini API",
+      "Zod",
+      "SQLite",
+      "PayPal REST API",
+      "Google OAuth",
+    ],
+    liveUrl: null,
+    githubUrl: "https://github.com/div-gul/paypal",
+  },
+];
+
+export const secondaryProjects = [
+  {
+    id: "07",
+    title: "VIGIL",
+    subtitle: "AI-Assisted Chest X-Ray Prioritization",
+    type: "Deep Learning / Healthcare",
+    isInProgress: true,
+    description:
+      "Developing an AI-assisted radiology queue system using DenseNet121 and ResNet50, with uncertainty estimation, explainability heatmaps and queue prioritization strategies evaluated on 500 chest X-rays.",
+    stack: [
+      "Python",
+      "PyTorch",
+      "DenseNet121",
+      "ResNet50",
+      "FastAPI",
+      "React",
+      "PostgreSQL",
+      "Neon",
+    ],
+    liveUrl: null,
+    githubUrl: null,
+  },
+  {
+    id: "08",
+    title: "MetricWatch",
+    subtitle: "Business Metric Monitoring & Anomaly Detection",
+    type: "AI / Analytics",
+    isInProgress: true,
+    description:
+      "Statistical monitoring platform using rolling baselines, Z-scores and cross-metric correlation to detect unusual business activity, consolidate related incidents and generate AI-powered recommendations.",
+    stack: [
+      "Python",
+      "FastAPI",
+      "React",
+      "PostgreSQL",
+      "Pandas",
+      "NumPy",
+      "Scikit-learn",
+      "Gemini API",
+    ],
+    liveUrl: null,
+    githubUrl: "https://github.com/gargijoshi9/metricwatch",
   },
   {
     id: "09",
-    title: "Orange",
-    subtitle: "Accessible Language Learning Web App",
-    type: "Personal Project",
+    title: "ExoScope",
+    subtitle: "Exoplanet Detection Using Machine Learning",
+    type: "ML / Astrophysics",
     description:
-      "Award-winning login-free language learning platform (1st Place, IEEE TechRush 2025) featuring interactive exercises, instant feedback, XP & hearts gamification, and WCAG accessibility support.",
+      "Machine learning pipeline analyzing NASA TESS stellar light curves using Box Least Squares feature extraction and LightGBM classification to identify potential exoplanets and filter false positives.",
     stack: [
-      "HTML5",
-      "CSS3",
-      "JavaScript",
-      "Accessibility (WCAG)"
+      "Python",
+      "Scikit-learn",
+      "LightGBM",
+      "Lightkurve",
+      "Pandas",
+      "NumPy",
+      "Streamlit",
     ],
-    liveUrl: "https://starlit-palmier-fbc80f.netlify.app/",
-    githubUrl: "https://github.com/gargijoshi9/orange-"
+    liveUrl: null,
+    githubUrl: "https://github.com/gargijoshi9/exoplanet-detection",
   },
   {
     id: "10",
-    title: "Carbon Emission Tracking System",
-    subtitle: "Blockchain + ML for industrial emissions",
-    type: "Group Project",
+    title: "QuantumLab",
+    subtitle: "Quantum Learning Platform (SIH 2026)",
+    type: "EdTech / Quantum Computing",
     description:
-      "Industrial emissions are self-reported, uneven, and hard to audit at scale. Built an emission prediction model with a trend-forecasting layer for risk analysis, forming a transparent, blockchain-backed platform to monitor and reduce industrial CO₂.",
-    stack: ["React.js", "Next.js", "Node.js", "Cosmos DB", "Blockchain", "ML"],
+      "Interactive quantum learning platform featuring eight-qubit circuit simulations, 3D Bloch Sphere and Q-Sphere visualizations, adaptive assessments and an AI tutor grounded in verified circuit outputs.",
+    stack: [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "Qiskit Aer",
+      "Three.js",
+      "MongoDB",
+      "Gemini API",
+    ],
+    liveUrl: "https://corkscrew-sih-26.vercel.app/",
+    githubUrl: "https://github.com/gargijoshi9/corkscrew",
+  },
+  {
+    id: "11",
+    title: "Zippto — Night Owl",
+    subtitle: "Late-Night Delivery Profitability Analysis",
+    type: "Data Analytics / Business Intelligence",
+    description:
+      "Interactive analytics dashboard evaluating late-night delivery expansion through store-level demand analysis, unit economics, break-even sensitivity and data-driven profitability recommendations.",
+    stack: [
+      "Python",
+      "Pandas",
+      "NumPy",
+      "Data Visualization",
+      "Statistical Analysis",
+      "Business Analytics",
+    ],
     liveUrl: null,
-    githubUrl: "https://github.com/PCCOE-Carbon-Footprint"
-  }
-  // {
-  //   id: "11",
-  //   title: "LogiBrain",
-  //   subtitle: "Supply Chain Optimization System",
-  //   type: "Group Project",
-  //   description:
-  //     "A web-based supply chain optimization platform that combines EOQ, Reorder Point (ROP), and Dijkstra's algorithm to optimize inventory, transportation, and overall logistics costs. Contributed backend APIs and server-side business logic.",
-  //   stack: [
-  //     "Python",
-  //     "Flask",
-  //     "SQLite",
-  //     "EOQ",
-  //     "ROP",
-  //     "Dijkstra's Algorithm"
-  //   ],
-  //   liveUrl: null,
-  //   githubUrl: "https://github.com/nudaadeshmukh/LogiBrain"
-  // },
-  // {
-  //   id: "08",
-  //   title: "Orange",
-  //   subtitle: "Accessible Language Learning Web App",
-  //   type: "Personal Project",
-  //   description:
-  //     "Award-winning login-free language learning platform (1st Place, IEEE TechRush 2025) featuring interactive exercises, instant feedback, XP & hearts gamification, and WCAG accessibility support.",
-  //   stack: [
-  //     "HTML5",
-  //     "CSS3",
-  //     "JavaScript",
-  //     "Accessibility (WCAG)"
-  //   ],
-  //   liveUrl: "https://starlit-palmier-fbc80f.netlify.app/",
-  //   githubUrl: "https://github.com/gargijoshi9/orange-"
-  // }
+    githubUrl: "https://github.com/gargijoshi9/zippto-night-owl",
+  },
+  {
+    id: "12",
+    title: "CineMatch",
+    subtitle: "Semantic AI Movie Recommender",
+    type: "NLP / Recommendation Systems",
+    description:
+      "Semantic recommendation engine leveraging SentenceTransformers and cosine similarity across 4,800+ movies, compressing a 23M+ cell similarity matrix using BZ2 for efficient deployment.",
+    stack: [
+      "Python",
+      "SentenceTransformers",
+      "Scikit-learn",
+      "Pandas",
+      "NumPy",
+      "Streamlit",
+      "OMDb API",
+    ],
+    liveUrl: "https://netfilx-movies-recommender.streamlit.app/",
+    githubUrl: "https://github.com/gargijoshi9/netflix-recommender",
+  },
+  {
+    id: "13",
+    title: "Carbon Emission Tracking System",
+    subtitle: "Industrial Emission Prediction & Monitoring",
+    type: "Machine Learning / Blockchain",
+    description:
+      "Blockchain-backed sustainability platform combining industrial carbon emission prediction, trend forecasting and traceable environmental records to support emission monitoring and risk assessment.",
+    stack: [
+      "React.js",
+      "Next.js",
+      "Node.js",
+      "Cosmos DB",
+      "Blockchain",
+      "Machine Learning",
+    ],
+    liveUrl: null,
+    githubUrl: "https://github.com/PCCOE-Carbon-Footprint",
+  },
+  {
+    id: "14",
+    title: "Orange",
+    subtitle: "Accessible Language Learning Web App",
+    type: "Frontend / Accessibility",
+    description:
+      "Award-winning login-free language learning platform (1st Place, IEEE TechRush 2025) featuring interactive exercises, instant feedback, XP and hearts gamification, and WCAG accessibility support.",
+    stack: ["HTML5", "CSS3", "JavaScript", "Accessibility (WCAG)"],
+    liveUrl: "https://starlit-palmier-fbc80f.netlify.app/",
+    githubUrl: "https://github.com/gargijoshi9/orange-",
+  },
 ];

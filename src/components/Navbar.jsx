@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { theme } from "../config/theme";
+
+const navLinks = [
+  { name: "/projects", href: "#projects" },
+  { name: "/experience", href: "#experience" },
+  { name: "/skills", href: "#skills" },
+  { name: "/achievements", href: "#achievements" },
+  { name: "/art", href: "#art" },
+  { name: "/contact", href: "#contact" }
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
-
-  const navLinks = [
-    { name: "/projects", href: "#projects" },
-    { name: "/experience", href: "#experience" },
-    { name: "/achievements", href: "#achievements" },
-    { name: "/art", href: "#art" },
-    { name: "/contact", href: "#contact" }
-  ];
 
   // Track active section on scroll
   useEffect(() => {
@@ -62,7 +62,7 @@ export default function Navbar() {
         </a>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-8 font-mono text-sm">
+        <div className="hidden lg:flex items-center space-x-8 font-mono text-sm">
           <div className="flex space-x-6">
             {navLinks.map((link) => (
               <a
@@ -92,7 +92,7 @@ export default function Navbar() {
         {/* Mobile menu toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-1 text-hero-rose focus:outline-none hover:text-white"
+          className="lg:hidden p-1 text-hero-rose focus:outline-none hover:text-white"
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -104,7 +104,7 @@ export default function Navbar() {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
-          className="md:hidden absolute top-full left-0 w-full bg-hero-bg border-b border-accent/20 px-6 py-6 flex flex-col space-y-4 font-mono text-base shadow-lg"
+          className="lg:hidden absolute top-full left-0 w-full bg-hero-bg border-b border-accent/20 px-6 py-6 flex flex-col space-y-4 font-mono text-base shadow-lg"
         >
           {navLinks.map((link) => (
             <a

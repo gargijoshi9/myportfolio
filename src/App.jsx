@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import ProjectsSection from "./components/ProjectsSection";
 import ExperienceSection from "./components/ExperienceSection";
+import SkillsSection from "./components/SkillsSection";
 import AchievementsSection from "./components/AchievementsSection";
 import ArtSection from "./components/ArtSection";
 import ContactSection from "./components/ContactSection";
@@ -25,6 +26,7 @@ function App() {
         <Hero />
         <ProjectsSection />
         <ExperienceSection />
+        <SkillsSection />
         <AchievementsSection />
         <ArtSection />
       </main>
