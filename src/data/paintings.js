@@ -11,6 +11,7 @@ import pikachuLarge from "./Drawings/IMG_3745-1600.webp";
 
 export const paintings = [
   {
+    id: "moon", featured: true, scrapbookOrder: 1, rotation: -4, decoration: "tape",
     image: moon, large: moonLarge, width: 800, height: 600,
     title: "Under a Crescent Moon",
     label: "Digital illustration",
@@ -18,6 +19,7 @@ export const paintings = [
     caption: "I tucked a little night sky between the lashes.",
   },
   {
+    id: "bloom", featured: true, scrapbookOrder: 3, rotation: -2,
     image: bloom, large: bloomLarge, width: 800, height: 600,
     title: "In Bloom",
     label: "Monochrome illustration",
@@ -25,6 +27,7 @@ export const paintings = [
     caption: "A little botanical twist on a portrait study.",
   },
   {
+    id: "toucan", featured: true, scrapbookOrder: 2, rotation: 2,
     image: toucan, large: toucanLarge, width: 600, height: 800,
     title: "A Splash of Yellow",
     label: "Acrylic on board",
@@ -32,6 +35,7 @@ export const paintings = [
     caption: "My favorite part is how that yellow beak cuts through all the green.",
   },
   {
+    id: "deku", featured: true, scrapbookOrder: 4, rotation: 3,
     image: deku, large: dekuLarge, width: 600, height: 800,
     title: "Deku",
     label: "Digital illustration",
@@ -39,6 +43,7 @@ export const paintings = [
     caption: "I gave him tiny boots and a whole lot of hair.",
   },
   {
+    id: "pikachu", featured: true, scrapbookOrder: 5, rotation: -3, decoration: "tape",
     image: pikachu, large: pikachuLarge, width: 600, height: 800,
     title: "Pikachu",
     label: "Childhood drawing · Age 3",

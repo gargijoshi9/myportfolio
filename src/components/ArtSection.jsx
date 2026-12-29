@@ -1,32 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, Maximize2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { paintings } from "../data/paintings";
+import ArtLightbox from "./ArtLightbox";
+import "../styles/art.css";
 
-const control = "grid size-11 shrink-0 place-items-center rounded-full bg-cream-bg text-accent hover:bg-hero-rose cursor-pointer";
+const featured = paintings
+  .filter(piece => piece.featured)
+  .sort((a, b) => (a.scrapbookOrder ?? Infinity) - (b.scrapbookOrder ?? Infinity))
+  .slice(0, 6);
 
 export default function ArtSection() {
-  const dialog = useRef(null);
   const [index, setIndex] = useState(null);
-  const active = paintings[index];
-  const open = index !== null;
   const reduced = useReducedMotion();
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
-
-  function move(step) {
-    setIndex(current => (current + step + paintings.length) % paintings.length);
-  }
-
   return (
-    <section id="art" className="section-shell">
+    <section id="art" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label">
@@ -40,68 +30,37 @@ export default function ArtSection() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 md:gap-6 items-start">
-          {paintings.map((piece, i) => (
-            <motion.button
-              key={piece.title}
-              type="button"
-              aria-label={`View ${piece.title}, ${piece.label}`}
-              aria-haspopup="dialog"
-              initial={reduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
+        <div className="scrapbook">
+          {featured.map((piece, i) => (
+            <motion.div key={piece.id} className="print-slot"
+              initial={reduced ? false : { opacity: 0, y: 20, rotate: -(piece.rotation ?? 0) }}
+              whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: i * 0.07 }}
-              onClick={() => {
-                setIndex(i);
-                dialog.current.showModal();
-              }}
-              className="group relative cursor-zoom-in text-left rounded-panel overflow-hidden bg-cream-surface shadow-sm sm:col-span-2 sm:[&:nth-child(-n+2)]:col-span-3 focus-visible:outline-accent"
-            >
-              <span className="block overflow-hidden">
+              transition={{ duration: reduced ? 0 : 0.32, delay: reduced ? 0 : i * 0.08 }}>
+              <button type="button" aria-haspopup="dialog" aria-label={`View ${piece.title || piece.alt}`}
+                className="art-print" data-decoration={piece.decoration}
+                style={{ "--angle": `${piece.rotation ?? 0}deg`, "--ratio": piece.width / piece.height }}
+                onClick={event => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setIndex(i);
+                }}>
                 <img src={piece.image} alt={piece.alt} width={piece.width} height={piece.height}
-                  loading="lazy" decoding="async"
-                  className="w-full h-auto motion-safe:transition-transform duration-500 motion-safe:group-hover:scale-[1.02]" />
-              </span>
-              <span className="block p-4 sm:absolute sm:inset-x-0 sm:bottom-0 sm:bg-linear-to-t sm:from-hero-bg sm:via-hero-bg/85 sm:to-transparent sm:text-white sm:pt-12 sm:[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity">
-                <span className="block font-mono text-xs">{piece.label}</span>
-                <span className="block font-heading font-bold text-lg mt-1">{piece.title}</span>
-              </span>
-              <Maximize2 aria-hidden="true" size={32} className="absolute right-3 top-3 rounded-full bg-cream-bg/90 p-2 text-accent" />
-            </motion.button>
+                  loading="lazy" decoding="async" className="w-full h-auto" />
+                <span className="print-caption">{piece.title}
+                  {piece.year && <small className="ml-2 text-text-secondary">{piece.year}</small>}
+                </span>
+                <Maximize2 aria-hidden="true" className="art-expand" />
+              </button>
+            </motion.div>
           ))}
         </div>
+        <div className="text-center mt-8">
+          <Link to="/gallery" className="pill bg-accent text-cream-bg hover:bg-accent-hover">
+            View All Artwork <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-
-      <dialog ref={dialog} aria-label="Artwork viewer"
-        className="m-auto bg-transparent text-white backdrop:bg-hero-bg/95 backdrop:backdrop-blur-md"
-        onClose={() => setIndex(null)}
-        onClick={event => {
-          if (event.target === event.currentTarget) dialog.current.close();
-        }}
-        onKeyDown={event => {
-          if (event.key === "ArrowLeft") move(-1);
-          if (event.key === "ArrowRight") move(1);
-        }}
-      >
-        <button type="button" aria-label="Close gallery" onClick={() => dialog.current.close()}
-          className={`${control} absolute top-2 right-2 z-10`}><X /></button>
-        {active && (
-          <figure className="w-[90vw] max-w-4xl py-2" aria-live="polite">
-            <img key={active.image} src={active.large} alt={active.alt}
-              width={active.width * 2} height={active.height * 2}
-              className="mx-auto w-auto h-auto max-h-[min(62dvh,calc(100dvh-10rem))] max-w-full object-contain rounded-xl" />
-            <figcaption className="flex items-center justify-between gap-3 mt-4 text-center">
-              <button type="button" className={control} aria-label="Previous artwork" onClick={() => move(-1)}><ArrowLeft /></button>
-              <div>
-                <p className="font-mono text-xs text-hero-rose">{index + 1} / {paintings.length} · {active.label}</p>
-                <h3 className="font-heading text-xl font-bold my-1">{active.title}</h3>
-                <p className="text-sm">{active.caption}</p>
-              </div>
-              <button type="button" className={control} aria-label="Next artwork" onClick={() => move(1)}><ArrowRight /></button>
-            </figcaption>
-          </figure>
-        )}
-      </dialog>
+      {index !== null && <ArtLightbox items={featured} initialIndex={index} onClose={() => setIndex(null)} />}
     </section>
   );
 }

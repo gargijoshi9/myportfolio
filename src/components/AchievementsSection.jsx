@@ -1,67 +1,87 @@
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, GraduationCap, Trophy } from "lucide-react";
 import { achievements, certifications } from "../data/achievements";
 
-const cardStyle = "panel lift p-5";
+const heading = "flex items-center gap-2.5 mb-5 font-heading text-2xl font-semibold";
+const titleStyle = "font-heading text-[17px] font-semibold leading-snug";
+const highlightStyle = "font-medium text-accent";
+
+function Certification({ credential }) {
+  const { title, issuer, date, credentialUrl } = credential;
+  const linked = /^https?:\/\//i.test(credentialUrl) && URL.canParse(credentialUrl);
+  const details = (
+    <div>
+      <h4 className={`${titleStyle} transition-colors group-hover:text-accent group-focus-visible:text-accent`}>
+        {title}
+      </h4>
+      <p className="mt-1 text-sm text-text-secondary">
+        {issuer} · <span className="whitespace-nowrap font-mono text-xs">{date}</span>
+      </p>
+    </div>
+  );
+
+  return linked ? (
+    <a href={credentialUrl} target="_blank" rel="noopener noreferrer"
+      className="group flex min-h-11 items-start justify-between gap-4">
+      {details}
+      <ArrowUpRight size={17} aria-hidden="true"
+        className="mt-1 shrink-0 text-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+      <span className="sr-only">Opens in a new tab</span>
+    </a>
+  ) : details;
+}
 
 export default function AchievementsSection() {
+  const reduced = useReducedMotion();
   return (
-    <section id="achievements" className="section-shell">
+    <section id="achievements" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label">
             <span aria-hidden="true">04 • </span>/achievements
           </span>
           <h2 className="section-heading">
-            Milestones along the <em className="font-serif text-accent">way.</em>
+            A few <em className="font-serif text-accent">milestones.</em>
           </h2>
         </header>
 
-        <div className="mb-7 md:mb-8">
-          <h3 className="font-heading text-2xl font-semibold mb-5">Achievements</h3>
-          <ul className="border-l border-cream-border/60 ml-6 md:ml-8">
-            {achievements.map(({ title, description, icon: Icon }, index) => (
-              <motion.li
-                key={title}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="relative pl-8 md:pl-12 pb-5 md:pb-6 last:pb-0"
-              >
-                <span className="absolute left-0 -translate-x-1/2 top-1 flex items-center justify-center size-8 md:size-9 bg-cream-surface border border-cream-border rounded-full text-accent shadow-sm">
-                  <Icon size={18} aria-hidden="true" />
-                </span>
-                <div className="pt-0.5">
-                  <h4 className="text-lg md:text-xl font-heading font-bold">{title}</h4>
-                  <p className="text-sm text-text-secondary mt-1">{description}</p>
-                </div>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-
-        <h3 className="font-heading text-2xl font-semibold mb-4">Certifications</h3>
-        <ul className="grid md:grid-cols-2 gap-4 md:gap-6">
-          {certifications.map(({ title, issuer, date, credentialUrl }) => (
-            <li key={title} className={`${cardStyle} flex flex-col`}>
-              <span className="font-mono text-xs text-accent">{date}</span>
-              <h4 className="font-heading font-bold mt-3 mb-2">{title}</h4>
-              <p className="text-sm text-text-secondary mt-auto">{issuer}</p>
-              {credentialUrl && (
-                <a
-                  href={credentialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View Credential for ${title}`}
-                  className="mt-2 min-h-11 inline-flex items-center gap-1 self-start text-sm font-medium text-accent hover:underline underline-offset-4"
-                >
-                  View Credential <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
+        <motion.div initial={reduced ? false : { opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          transition={{ duration: reduced ? 0 : 0.32 }}
+          className="grid items-start gap-y-8 md:grid-cols-2 md:gap-x-10 lg:gap-x-16 xl:gap-x-20">
+          <div>
+            <h3 className={heading}>
+              <Trophy size={21} className="text-accent" aria-hidden="true" /> Achievements
+            </h3>
+            <ol className="space-y-5">
+              {achievements.map(({ title, result, description, highlight }, index) => (
+                <li key={title} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-1 font-mono text-xs text-accent">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h4 className={titleStyle}>{title}</h4>
+                    <p className="mt-1 text-sm text-text-secondary">
+                      <span className={highlight === "result" ? highlightStyle : undefined}>{result}</span>
+                      {" · "}
+                      <span className={highlight === "description" ? highlightStyle : undefined}>{description}</span>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3 className={heading}>
+              <GraduationCap size={23} className="text-accent" aria-hidden="true" /> Certifications
+            </h3>
+            <ul className="space-y-5">
+              {certifications.map(credential => (
+                <li key={credential.title}><Certification credential={credential} /></li>
+              ))}
+            </ul>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

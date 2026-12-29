@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, useEffect } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import ProjectDetails from "./pages/ProjectDetails";
+import ArtGallery from "./pages/ArtGallery";
 import AllProjects from "./pages/AllProjects";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -57,6 +58,7 @@ function App() {
   usePageScroll();
   const { pathname } = useLocation();
   const isProjectPage = pathname === "/archive" || pathname.startsWith("/projects/");
+  const activeSection = pathname === "/gallery" ? "art" : isProjectPage ? "projects" : null;
   const [isCatAwake, setIsCatAwake] = useState(() => {
     const saved = localStorage.getItem("gargi-cat-awake");
     return saved !== null ? JSON.parse(saved) : true;
@@ -68,15 +70,16 @@ function App() {
 
   return (
     <div className="bg-cream-bg text-text-primary min-h-screen selection:bg-accent/15 selection:text-accent font-sans antialiased">
-      <Navbar isProjectPage={isProjectPage} />
+      <Navbar activeSection={activeSection} />
       <main>
         <Routes>
+          <Route path="/gallery" element={<ArtGallery />} />
           <Route path="/archive" element={<AllProjects />} />
           <Route path="/projects/:slug" element={<ProjectDetails />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
-      {!isProjectPage && <ContactSection />}
+      {!activeSection && <ContactSection />}
       <Cat isAwake={isCatAwake} onToggleWake={() => setIsCatAwake(!isCatAwake)} />
     </div>
   );
