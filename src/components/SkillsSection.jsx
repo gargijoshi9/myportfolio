@@ -52,7 +52,7 @@ function SkillDetails({ skill }) {
 export default function SkillsSection() {
   const [selected, setSelected] = useState(keys[0]);
   return (
-    <section id="skills" aria-label="Technical Skills" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
+    <section id="skills" data-mochi-anchor="skills" aria-label="Technical Skills" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
         <header>
           <span className="section-label"><span aria-hidden="true">03 • </span>/skills</span>
@@ -64,7 +64,6 @@ export default function SkillsSection() {
           </div>
         </header>
         <div className="relative max-w-[1000px] mx-auto mt-[68px]">
-          {/* Future pixel cat — position above keyboard here, right: 65px, top: -65px */}
           <SkillsKeyboard selected={selected} onSelect={setSelected} />
           <SkillDetails skill={selected} />
           <ul className="skill-legend">

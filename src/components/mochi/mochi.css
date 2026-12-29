@@ -1,0 +1,120 @@
+.mochi, .mochi-restore {
+  z-index: 45;
+  font: 12px var(--font-mono);
+  color: var(--color-accent);
+}
+.mochi {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* Visible sitting width. The seated cat spans 62 of 96 source pixels. */
+  --mochi-size: 100px;
+  --mochi-frame: calc(var(--mochi-size) * 96 / 62);
+  @supports (width: round(nearest, 1px, 1px)) {
+    --mochi-frame: round(nearest, calc(var(--mochi-size) * 96 / 62), 1px);
+  }
+  width: var(--mochi-size);
+  aspect-ratio: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (width < 1440px) { .mochi { --mochi-size: 88px; } }
+@media (width < 1024px) { .mochi { --mochi-size: 72px; } }
+@media (width < 768px) { .mochi { --mochi-size: 56px; } }
+.mochi button, .mochi-restore {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mochi button:focus-visible, .mochi-restore:focus-visible {
+  outline: 2px solid var(--color-hero-rose);
+  outline-offset: 2px;
+}
+.mochi-pet {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+.mochi-sprite {
+  /* Keep the entire sheet cell centered on the same ground line for every pose. */
+  position: absolute;
+  bottom: 0;
+  width: var(--mochi-frame);
+  aspect-ratio: 1;
+  left: calc((100% - var(--mochi-frame)) / 2);
+  left: round(nearest, calc((100% - var(--mochi-frame)) / 2), 1px);
+  /* Guard the empty top margin against fractional sampling of the
+     preceding row's paws. The first painted pixel is at y=24 of 96. */
+  clip-path: inset(2px 0 0);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.mochi-toggle, .mochi-restore {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-cream-bg);
+  box-shadow: 0 2px 6px #39151924;
+}
+.mochi-restore { position: absolute; bottom: 12px; left: 12px; width: 38px; height: 38px; }
+.mochi-toggle {
+  position: absolute;
+  top: -16%;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  opacity: 0;
+}
+.mochi[data-side=left] .mochi-toggle { right: auto; left: -8px; }
+.mochi:is(:hover,:focus-within) .mochi-toggle, .mochi-toggle[aria-expanded=true] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mochi-menu, .mochi-greeting {
+  position: absolute;
+  left: var(--align);
+  bottom: 118%;
+  width: 140px;
+  padding: 5px;
+  background: #fff9f1;
+  border: 1px solid var(--color-hero-rose);
+  box-shadow: 0 3px 0 #bc818b;
+  border-radius: 6px;
+}
+.mochi[data-below=true] :is(.mochi-menu,.mochi-greeting) { bottom: auto; top: 100%; }
+.mochi-menu { pointer-events: auto; }
+.mochi-menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px;
+  gap: 9px;
+  border-radius: 4px;
+}
+.mochi-menu button:is(:hover,:focus-visible) { background: var(--color-hero-rose); }
+.mochi-menu svg { width: 15px; height: 15px; }
+.mochi-greeting { padding: 9px; text-align: center; }
+.mochi-heart {
+  position: absolute;
+  top: -18%;
+  left: 42%;
+  width: 16px;
+  height: 14px;
+  background: #f782a2;
+  clip-path: polygon(0 17%,14% 17%,14% 0,42% 0,42% 17%,58% 17%,58% 0,86% 0,86% 17%,100% 17%,100% 50%,86% 50%,86% 67%,71% 67%,71% 83%,58% 83%,58% 100%,42% 100%,42% 83%,29% 83%,29% 67%,14% 67%,14% 50%,0 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-heart { animation: mochi-love .47s ease-out both; }
+  .mochi-greeting { animation: mochi-hello ease both; }
+}
+@keyframes mochi-love { to { transform: translateY(-22px); opacity: 0; } }
+@keyframes mochi-hello { 0%,100% { opacity: 0; } 10%,90% { opacity: 1; } }
+body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) :is(.mochi,.mochi-restore) {
+  display: none;
+}
+@media (width < 64rem) {
+  body:has([aria-controls=navigation][aria-expanded=true]) :is(.mochi,.mochi-restore) { display: none; }
+}

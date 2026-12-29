@@ -9,7 +9,7 @@ export default function Hero() {
   const prefersReducedMotion = useReducedMotion();
   return (
     <section
-      id="hero"
+      id="hero" data-mochi-anchor="hero"
       className="relative w-full bg-hero-bg text-hero-text flex items-center px-page"
     >
       {/* Background ambient glow */}

@@ -109,7 +109,7 @@ export default function ExperienceSection() {
   }
 
   return (
-    <section id="experience" aria-labelledby="experience-heading" onKeyDown={navigate}
+    <section id="experience" data-mochi-anchor="experience" aria-labelledby="experience-heading" onKeyDown={navigate}
       className="relative max-[94rem]:z-41 mt-section bg-hero-bg text-cream-bg px-page py-12 lg:py-section">
       <div className="max-w-6xl mx-auto grid lg:grid-cols-[39%_1fr] gap-5 lg:gap-8 items-center">
         <div>

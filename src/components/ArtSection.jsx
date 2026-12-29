@@ -16,7 +16,7 @@ export default function ArtSection() {
   const reduced = useReducedMotion();
 
   return (
-    <section id="art" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
+    <section id="art" data-mochi-anchor="art" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label">

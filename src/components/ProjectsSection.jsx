@@ -5,7 +5,7 @@ import ProjectCarousel from "./ProjectCarousel";
 
 export default function ProjectsSection() {
   return (
-    <section id="projects" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
+    <section id="projects" data-mochi-anchor="projects" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <header className="max-w-6xl mx-auto">
         <span className="section-label">
           <span aria-hidden="true">01 • </span>/projects

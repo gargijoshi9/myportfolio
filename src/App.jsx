@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useEffect } from "react";
+import { useLayoutEffect, useEffect } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import ProjectDetails from "./pages/ProjectDetails";
 import ArtGallery from "./pages/ArtGallery";
@@ -11,7 +11,7 @@ import SkillsSection from "./components/SkillsSection";
 import AchievementsSection from "./components/AchievementsSection";
 import ArtSection from "./components/ArtSection";
 import ContactSection from "./components/ContactSection";
-import Cat from "./components/Cat/Cat";
+import Mochi from "./components/mochi/Mochi";
 
 // HashRouter reads existing anchors like #skills as /skills.
 const positions = new Map();
@@ -73,18 +73,6 @@ function useOverlayScrollbar() {
 }
 
 function Home() {
-  useEffect(() => {
-    const mascot = document.querySelector(".mascot");
-    const observer = new IntersectionObserver(([entry]) => {
-      mascot.classList.toggle("over-hero", entry.isIntersecting);
-    });
-    observer.observe(document.getElementById("hero"));
-    return () => {
-      observer.disconnect();
-      mascot.classList.remove("over-hero");
-    };
-  }, []);
-
   return (
     <>
       <Hero />
@@ -103,14 +91,6 @@ function App() {
   const { pathname } = useLocation();
   const isProjectPage = pathname === "/archive" || pathname.startsWith("/projects/");
   const activeSection = pathname === "/gallery" ? "art" : isProjectPage ? "projects" : null;
-  const [isCatAwake, setIsCatAwake] = useState(() => {
-    const saved = localStorage.getItem("gargi-cat-awake");
-    return saved !== null ? JSON.parse(saved) : true;
-  });
-
-  useEffect(() => {
-    localStorage.setItem("gargi-cat-awake", JSON.stringify(isCatAwake));
-  }, [isCatAwake]);
 
   return (
     <div className="relative bg-cream-bg text-text-primary min-h-screen selection:bg-accent/15 selection:text-accent font-sans antialiased">
@@ -124,7 +104,7 @@ function App() {
         </Routes>
       </main>
       {!activeSection && <ContactSection />}
-      <Cat isAwake={isCatAwake} onToggleWake={() => setIsCatAwake(!isCatAwake)} />
+      <Mochi />
     </div>
   );
 }

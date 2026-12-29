@@ -34,7 +34,7 @@ function Certification({ credential }) {
 export default function AchievementsSection() {
   const reduced = useReducedMotion();
   return (
-    <section id="achievements" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
+    <section id="achievements" data-mochi-anchor="achievements" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label">

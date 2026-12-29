@@ -87,12 +87,9 @@ body {
   }
 }
 
-/* Use the footer corner when the gutter cannot hold the floating mascot. */
+/* Preserve the compact hero and footer layout independently of the mascot. */
 @media (max-width: 94rem) {
-  .mascot { position: absolute; left: .75rem; bottom: 1rem; }
   @media (min-width: 64rem) and (min-height: 39rem) {
-    .mascot.over-hero { position: fixed; }
-    /* Keep the social links above the cat on short laptops. */
     #hero .hero-copy { padding-bottom: max(0rem, 52rem - 100svh); }
   }
   #contact footer { min-height: 9rem; justify-content: center; }
@@ -103,15 +100,10 @@ body {
   @media (min-width: 92rem) {
     #contact footer { min-height: 0; }
   }
-  .project-page, main:has(.art-masonry) { padding-bottom: 13rem; }
 }
 @media (min-width: 48rem) and (max-width: 94rem) {
   #contact footer { justify-content: space-between; }
 }
-@media (min-width: 94rem) {
-  .mascot { left: clamp(.5rem, (100vw - var(--container-6xl)) / 2 - 9.5rem, 1.5rem); }
-}
-
 @utility corner-clear {
   padding-inline-start: max(0px, 10.75rem - (100vw - min(var(--container-6xl), 100vw - 2 * var(--spacing-page))) / 2);
 }

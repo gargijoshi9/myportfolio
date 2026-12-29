@@ -66,7 +66,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-hero-bg text-white pt-section pb-7 px-page">
+    <section id="contact" data-mochi-anchor="contact" className="bg-hero-bg text-white pt-section pb-7 px-page">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label text-hero-rose">
@@ -148,7 +148,7 @@ export default function ContactSection() {
           )}
         </div>
 
-        <footer className="corner-clear mt-6 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
+        <footer data-mochi-anchor="footer" className="corner-clear mt-6 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
           <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
           <a href="#hero" className={`${action} shrink-0`}><ArrowUp size={16} /> Back to top</a>
         </footer>
