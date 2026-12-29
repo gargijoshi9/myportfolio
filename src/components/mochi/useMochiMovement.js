@@ -1,175 +1,187 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { duration, jumpProgress, timing } from "./mochiConfig";
-import { activeAnchor, placement } from "./placement";
+import { perches, timing } from "./mochiConfig";
+import { placement } from "./placement";
 
-const translate = (x, y) => `translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
-
-function route(from, to) {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const distance = Math.hypot(dx, dy);
-  if (distance < 3 || distance > to.size * 4 || Math.abs(dy) > to.size * 1.25) return null;
-  const pose = Math.abs(dy) > 5 ? "jump" : distance > to.size * 1.5 ? "run" : "walk";
-  const ms = pose === "jump" ? duration(pose) : duration(pose) * Math.max(.5, distance / (to.size * 1.4));
-  const frames = [];
-  for (let i = 0; i <= 32; i++) {
-    const t = i / 32;
-    const u = pose === "jump" ? jumpProgress(t) : t;
-    const x = from.x + dx * u;
-    const y = from.y + dy * u - (pose === "jump" ? to.size * 2 * u * (1 - u) : 0);
-    if (!to.safe(x, y)) return null;
-    frames.push({ transform: translate(x, y) });
-  }
-  return { pose, frames, ms, facing: dx < 0 ? -1 : 1 };
-}
-
-// For distant anchors use only the last clear stretch, fading in from the
-// nearer edge. Avoid crossing the reading column or walking through a card.
-function approach(target) {
-  const { x, y, width, size } = target;
-  const direction = x + size / 2 < width / 2 ? -1 : 1;
-  for (const strides of [2, 1.4, 0.8]) {
-    const path = route({ x: x + direction * strides * size, y }, target);
-    if (path) {
-      path.frames.forEach((frame, i) => { frame.opacity = Math.min(1, i / 9); });
-      return path;
-    }
-  }
-  return null;
-}
-
-export function useMochiMovement(root, { paused, reduced, asleep, onScroll }) {
-  const { pathname } = useLocation();
-  const previousSection = useRef(null);
-  const [travel, setTravel] = useState(null);
+export function useMochiMovement(root, { paused, reduced, manualSleep }) {
+  const location = useLocation();
+  const locked = useRef(null);
   const [section, setSection] = useState("");
-  const [facing, setFacing] = useState(1);
-  const settings = useRef(null);
-  useLayoutEffect(() => { settings.current = { asleep, onScroll }; });
+  const [travel, setTravel] = useState(null);
 
   useLayoutEffect(() => {
     const node = root.current;
-    const visible = new Set();
-    const anchors = document.querySelectorAll("[data-mochi-anchor]");
-    let last;
-    let timer;
-    let hoverTimer;
-    let animation;
-    let scrollStart = window.scrollY;
-
-    function pauseBriefly(event) {
-      if (event.pointerType !== "mouse" || animation?.playState !== "running") return;
-      const current = animation;
-      current.pause();
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => {
-        if (current.playState === "paused") current.play();
-      }, 240);
+    const sections = [...document.querySelectorAll("section[data-mochi-anchor]")]
+      .filter(el => perches[el.id]);
+    if (!manualSleep) locked.current = null;
+    else if (!locked.current && node.dataset.place) locked.current = node.dataset.place;
+    if (!sections.length) {
+      node.hidden = true;
+      return;
     }
+    node.hidden = false;
+    if (paused) return;
+
+    let current;
+    let destination;
+    let bounds;
+    let timer;
+    let animation;
+    let slideTimer;
+    let sliding = false;
+    let pending = false;
+    let lastScroll = scrollY;
+    let lastTime = performance.now();
+    const nav = document.querySelector('nav[aria-label="Main"]');
+
+    function position() {
+      const point = current && placement(current, node.offsetWidth);
+      node.style.visibility = point && !sliding ? "visible" : "hidden";
+      if (point) {
+        node.style.left = point.left + "px";
+        node.style.top = point.top + "px";
+      }
+    }
+
+    function attach(target) {
+      current = target;
+      if (manualSleep) locked.current = target.id;
+      node.dataset.place = target.id;
+      setSection(target.id);
+      position();
+    }
+
     function cancel() {
+      pending = false;
+      clearTimeout(timer);
       animation?.cancel();
       animation = null;
       setTravel(null);
     }
-    function settle() {
-      if (paused || !node.offsetWidth) return;
-      const anchor = activeAnchor(visible.size ? visible : anchors);
-      const target = placement(anchor, node.offsetWidth);
-      if (!target) {
-        cancel();
-        node.style.visibility = "hidden";
-        last = null;
-        return;
-      }
-      const { x, y, size, section: next, width, lift } = target;
-      node.style.setProperty("--lift", String(lift));
-      const menuLeft = next === "hero" ? x + size - 140 : x + size / 2 - 70;
-      node.style.setProperty("--align", `${Math.min(width - 144, Math.max(4, menuLeft)) - x}px`);
-      node.dataset.below = String(y < 220);
-      node.dataset.side = x + size + 25 > width ? "left" : "right";
-      node.dataset.place = next;
-      setSection(next);
-      if (last && last.x === x && last.y === y && scrollStart === window.scrollY && node.style.visibility === "visible") {
-        node.style.opacity = "1";
-        return;
-      }
 
-      const box = node.getBoundingClientRect();
-      const from = { x: box.left, y: box.top };
-      const wasVisible = node.style.visibility === "visible";
+    function move(target) {
+      pending = false;
+      const up = sections.indexOf(target) < sections.indexOf(current);
+      const direction = up ? -1 : 1;
+      const enter = () => {
+        attach(target);
+        setTravel("enter");
+        const ms = timing.enter + timing.land;
+        animation = node.animate([
+          { opacity: 0, translate: `0 ${-direction * 10}px` },
+          { opacity: 1, translate: "0 -5px", offset: .38 },
+          { opacity: 1, translate: "0 1px", offset: timing.enter / ms },
+          { opacity: 1, translate: "0 0" },
+        ], { duration: ms, easing: "ease-out" });
+        timer = setTimeout(() => setTravel(null), ms);
+      };
+      const rect = node.getBoundingClientRect();
+      if (rect.bottom < nav.offsetHeight || rect.top > innerHeight ||
+          Math.abs(sections.indexOf(current) - sections.indexOf(target)) > 1) {
+        enter();
+        return;
+      }
+      setTravel("exit");
+      animation = node.animate([
+        { opacity: 1, translate: "0 0" },
+        { opacity: 1, translate: "0 2px", offset: .45 },
+        { opacity: 0, translate: `0 ${direction * 10}px` },
+      ], { duration: timing.exit, fill: "forwards" });
+      timer = setTimeout(() => {
+        animation.cancel();
+        enter();
+      }, timing.exit);
+    }
+
+    // Cache document bounds on layout changes. Scroll only compares numbers.
+    // The two edges of the activation band keep reversals from flickering.
+    function select() {
+      if (manualSleep && current) return;
+      const { starts, center, band, end } = bounds;
+      let index = starts.findLastIndex(top => top <= scrollY + center);
+      if (scrollY >= end - 2) index = sections.length - 1;
+      else if (current) {
+        const i = sections.indexOf(current);
+        const line = scrollY + center;
+        if (line >= starts[i] - band && line < (starts[i + 1] ?? Infinity) + band) index = i;
+      }
+      const target = sections.find(el => el.id === locked.current) ?? sections[Math.max(0, index)];
+      if (target === destination) return;
+      destination = target;
       cancel();
-      const changed = previousSection.current && previousSection.current !== next;
-      previousSection.current = next;
-      const canMove = width >= 768 && !reduced && !settings.current.asleep && next !== "footer";
-      let trip = canMove && last && wasVisible && route(from, target);
-      if (!trip && canMove && changed) trip = approach(target);
-      node.style.transform = translate(x, y);
-      node.style.visibility = "visible";
-      if (trip) {
-        setFacing(trip.facing);
-        setTravel(trip.pose);
-        animation = node.animate(trip.frames, { duration: trip.ms });
-        animation.onfinish = () => setTravel(null);
-      } else if (!reduced && (!wasVisible || changed || Math.hypot(from.x - x, from.y - y) > size)) {
-        animation = node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: timing.fade });
+      if (target === current) return;
+      if (!current || manualSleep || reduced) attach(target);
+      else {
+        pending = true;
+        timer = setTimeout(() => move(target), timing.settle);
       }
-      node.style.opacity = "1";
-      last = { x, y };
-      scrollStart = window.scrollY;
     }
 
-    function layoutChange(event) {
-      if (event.propertyName === "transform" && event.target.matches(".art-print")) schedule();
-    }
-    function schedule() {
-      clearTimeout(timer);
-      timer = setTimeout(settle, timing.settle);
-    }
     function scroll() {
-      if (animation) cancel();
-      settings.current.onScroll();
-      // Follow the document until the gesture settles. No geometry reads per tick.
-      if (last) {
-        const delta = window.scrollY - scrollStart;
-        node.style.transform = translate(last.x, last.y - delta);
-        const distance = Math.abs(delta);
-        if (!reduced) node.style.opacity = String(Math.max(0, Math.min(1, (150 - distance) / 70)));
-        if (distance > 150) node.style.visibility = "hidden";
+      if (!bounds) return;
+      const now = performance.now();
+      const fast = Math.abs(scrollY - lastScroll) / Math.max(8, now - lastTime) > 1.6;
+      lastTime = now;
+      lastScroll = scrollY;
+      select();
+      if (fast && pending) {
+        clearTimeout(timer);
+        timer = setTimeout(() => move(destination), timing.settle);
       }
-      schedule();
     }
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      schedule();
-    });
-    anchors.forEach(el => observer.observe(el));
-    const resize = new ResizeObserver(schedule);
-    resize.observe(document.body);
-    resize.observe(node);
-    window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("resize", schedule);
-    document.addEventListener("click", schedule);
-    document.addEventListener("transitionend", layoutChange);
-    node.addEventListener("pointerenter", pauseBriefly);
-    return () => {
-      observer.disconnect();
-      resize.disconnect();
-      window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", schedule);
-      document.removeEventListener("click", schedule);
-      document.removeEventListener("transitionend", layoutChange);
-      node.removeEventListener("pointerenter", pauseBriefly);
-      clearTimeout(hoverTimer);
-      clearTimeout(timer);
-      animation?.cancel();
-      node.style.visibility = "hidden";
-      setTravel(null);
-    };
-  }, [pathname, paused, reduced, root]);
 
-  return { travel, section, facing };
+    function measure() {
+      const top = nav.offsetHeight;
+      const height = innerHeight - top;
+      bounds = {
+        starts: sections.map(el => el.getBoundingClientRect().top + scrollY),
+        center: top + height * .5,
+        band: Math.min(48, height * .06),
+        end: document.documentElement.scrollHeight - innerHeight,
+      };
+      select();
+      position();
+    }
+
+    // A slide's layout slot stays centered while the rendered card moves.
+    // Hide the sprite during the swipe so it never floats over moving titles.
+    const track = document.querySelector(".project-track");
+    const slides = new MutationObserver(() => {
+      if (current?.id !== "projects") return;
+      sliding = true;
+      node.style.visibility = "hidden";
+      clearTimeout(slideTimer);
+      slideTimer = setTimeout(() => {
+        sliding = false;
+        position();
+      }, 65);
+    });
+    if (track) for (const slide of track.children) {
+      slides.observe(slide, { attributes: true, attributeFilter: ["style", "aria-hidden"] });
+    }
+    const resize = new ResizeObserver(measure);
+    for (const el of [node, nav, document.body, ...sections]) resize.observe(el);
+    for (const el of sections) {
+      const anchor = el.querySelector(perches[el.id].selector);
+      if (anchor) resize.observe(anchor);
+    }
+    // App restores hash/history scroll in its parent layout effect.
+    const firstFrame = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    document.fonts.addEventListener("loadingdone", measure);
+    if (!manualSleep) window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      cancel();
+      clearTimeout(slideTimer);
+      cancelAnimationFrame(firstFrame);
+      slides.disconnect();
+      resize.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", scroll);
+      document.fonts.removeEventListener("loadingdone", measure);
+      node.style.visibility = "hidden";
+    };
+  }, [location, paused, reduced, manualSleep, root]);
+
+  return { section, travel, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
 }

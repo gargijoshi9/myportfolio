@@ -213,3 +213,16 @@
   .skills-board .spacebar::before, .skills-board .spacebar::after { display: none; }
   .skill-legend { font-size: 9px; }
 }
+
+body:has(.mochi[data-manual=false]) .board-brand div span:last-child::before {
+  background: #da879b;
+  box-shadow: inset 0 1px 1px #87354855, 0 0 4px #d5718b99;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.mochi[data-place=skills][data-pose=pet][data-paused=false]) .board-brand div span:last-child::before {
+    animation: cat-light 600ms ease-in-out infinite alternate;
+  }
+}
+@keyframes cat-light {
+  to { background: #ffb5c8; box-shadow: 0 0 7px #de6488; }
+}

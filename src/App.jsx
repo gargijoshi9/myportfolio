@@ -1,4 +1,4 @@
-import { useLayoutEffect, useEffect } from "react";
+import { useLayoutEffect, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import ProjectDetails from "./pages/ProjectDetails";
 import ArtGallery from "./pages/ArtGallery";
@@ -86,6 +86,21 @@ function Home() {
 }
 
 function App() {
+  const [manualSleep, setManualSleep] = useState(() => {
+    try {
+      return (localStorage.getItem("mochi-sleeping") ?? localStorage.getItem("mochi-sleep")) === "true";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("mochi-sleeping", String(manualSleep));
+    } catch {
+      // The toggle still works when browser storage is disabled.
+    }
+  }, [manualSleep]);
+
   useOverlayScrollbar();
   usePageScroll();
   const { pathname } = useLocation();
@@ -94,7 +109,8 @@ function App() {
 
   return (
     <div className="relative bg-cream-bg text-text-primary min-h-screen selection:bg-accent/15 selection:text-accent font-sans antialiased">
-      <Navbar activeSection={activeSection} />
+      <Navbar activeSection={activeSection} manualSleep={manualSleep}
+        onToggleSleep={() => setManualSleep(value => !value)} />
       <main>
         <Routes>
           <Route path="/gallery" element={<ArtGallery />} />
@@ -104,7 +120,7 @@ function App() {
         </Routes>
       </main>
       {!activeSection && <ContactSection />}
-      <Mochi />
+      <Mochi manualSleep={manualSleep} />
     </div>
   );
 }

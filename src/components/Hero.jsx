@@ -254,7 +254,9 @@ function AnimatedName() {
       aria-label={fullName}
       className="font-heading font-bold tracking-tight text-white flex items-center whitespace-nowrap leading-[1.1] min-h-[1.1em]"
     >
-      <span aria-hidden="true">{typedText}</span>
+      <span aria-hidden="true" data-typed-name="">
+        {typedText}{typedText === fullName && <span className="inline-block" data-name-baseline="" />}
+      </span>
 
       <motion.span
         aria-hidden="true"
