@@ -41,7 +41,50 @@ function usePageScroll() {
   }, [location, action]);
 }
 
+// Classic scrollbars reserve layout space. Leave those entirely to the OS.
+function useOverlayScrollbar() {
+  useEffect(() => {
+    if (!CSS.supports("scrollbar-color", "red transparent")) return;
+    const root = document.documentElement;
+    const desktop = window.matchMedia("(hover: hover) and (pointer: fine) and (forced-colors: none)");
+    let timer;
+    function checkGutter() {
+      const overlay = desktop.matches && window.innerWidth === root.clientWidth;
+      root.classList.toggle("overlay-scroll", overlay);
+      if (overlay) window.addEventListener("scroll", onScroll, { passive: true });
+      else window.removeEventListener("scroll", onScroll);
+    }
+    function onScroll() {
+      root.classList.add("scrolling");
+      clearTimeout(timer);
+      timer = setTimeout(() => root.classList.remove("scrolling"), 1000);
+    }
+    checkGutter();
+    window.addEventListener("resize", checkGutter);
+    desktop.addEventListener("change", checkGutter);
+    return () => {
+      clearTimeout(timer);
+      desktop.removeEventListener("change", checkGutter);
+      window.removeEventListener("resize", checkGutter);
+      window.removeEventListener("scroll", onScroll);
+      root.classList.remove("overlay-scroll", "scrolling");
+    };
+  }, []);
+}
+
 function Home() {
+  useEffect(() => {
+    const mascot = document.querySelector(".mascot");
+    const observer = new IntersectionObserver(([entry]) => {
+      mascot.classList.toggle("over-hero", entry.isIntersecting);
+    });
+    observer.observe(document.getElementById("hero"));
+    return () => {
+      observer.disconnect();
+      mascot.classList.remove("over-hero");
+    };
+  }, []);
+
   return (
     <>
       <Hero />
@@ -55,6 +98,7 @@ function Home() {
 }
 
 function App() {
+  useOverlayScrollbar();
   usePageScroll();
   const { pathname } = useLocation();
   const isProjectPage = pathname === "/archive" || pathname.startsWith("/projects/");
@@ -69,7 +113,7 @@ function App() {
   }, [isCatAwake]);
 
   return (
-    <div className="bg-cream-bg text-text-primary min-h-screen selection:bg-accent/15 selection:text-accent font-sans antialiased">
+    <div className="relative bg-cream-bg text-text-primary min-h-screen selection:bg-accent/15 selection:text-accent font-sans antialiased">
       <Navbar activeSection={activeSection} />
       <main>
         <Routes>

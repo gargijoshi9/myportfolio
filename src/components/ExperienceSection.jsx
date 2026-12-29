@@ -15,7 +15,7 @@ function ExperienceCard({ item, index, depth, leaving, reduced, onSelect }) {
   const y = `${-3.2 * layer}%`;
   const exit = leaving && !reduced;
   const content = (
-    <motion.div className="flex h-full flex-col gap-4 sm:gap-5" inert={!active}
+    <motion.div className="flex h-full flex-col gap-4" inert={!active}
       aria-hidden={!active} initial={false} animate={{ opacity: active ? 1 : 0 }}
       transition={{ duration: reduced ? 0 : 0.18, delay: active && !reduced ? 0.16 : 0 }}>
       <header>
@@ -53,7 +53,7 @@ function ExperienceCard({ item, index, depth, leaving, reduced, onSelect }) {
   const zIndex = count - depth;
   return (
     <motion.article initial={false}
-      className="col-start-1 row-start-1 min-w-0 relative origin-top-left rounded-[20px] p-4 sm:p-8 shadow-panel"
+      className="col-start-1 row-start-1 min-w-0 relative origin-top-left rounded-[20px] p-4 sm:p-6 shadow-panel"
       style={{ backgroundColor: item.cardColor }}
       animate={{
         x: exit ? [null, "1%", x] : x,
@@ -110,11 +110,11 @@ export default function ExperienceSection() {
 
   return (
     <section id="experience" aria-labelledby="experience-heading" onKeyDown={navigate}
-      className="relative max-[94rem]:z-41 mt-section bg-hero-bg text-cream-bg px-page py-12 lg:py-20">
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-[39%_1fr] gap-5 lg:gap-10 items-center">
+      className="relative max-[94rem]:z-41 mt-section bg-hero-bg text-cream-bg px-page py-12 lg:py-section">
+      <div className="max-w-6xl mx-auto grid lg:grid-cols-[39%_1fr] gap-5 lg:gap-8 items-center">
         <div>
           <span className="section-label text-hero-rose"><span aria-hidden="true">02 • </span>/experience</span>
-          <h2 id="experience-heading" className="section-heading lg:text-[clamp(2.75rem,3.85vw,3.5rem)]">
+          <h2 id="experience-heading" className="section-heading">
             Where I've<br /><em className="font-serif text-hero-rose">actually</em> worked.
           </h2>
           <p className="max-w-md text-cream-bg/85 leading-relaxed">
@@ -124,7 +124,7 @@ export default function ExperienceSection() {
             {experiences.map((item, index) => (
               <button key={item.id} type="button" aria-pressed={active === index}
                 onClick={() => select(index)}
-                className="flex w-full min-h-11 lg:min-h-14 gap-3 items-center text-left text-hero-rose/85 hover:text-white aria-pressed:text-cream-bg transition-colors">
+                className="flex w-full min-h-11 lg:min-h-12 gap-3 items-center text-left text-hero-rose/85 hover:text-white aria-pressed:text-cream-bg transition-colors">
                 <span className="font-mono text-xs text-hero-rose">{number(index + 1)}</span>
                 <span className={`font-heading lg:text-lg motion-safe:transition-transform ${active === index
                   ? "font-semibold translate-x-1" : "hover:translate-x-1"}`}>{item.shortCompanyName}</span>

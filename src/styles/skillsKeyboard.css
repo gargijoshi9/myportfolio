@@ -64,7 +64,7 @@
   flex-direction: column;
   gap: 7px;
   min-width: 0;
-  min-height: 76px;
+  min-height: clamp(4.25rem, 9svh, 4.75rem);
   padding: 4px 2px;
   border-radius: 10px;
   background-color: var(--face);

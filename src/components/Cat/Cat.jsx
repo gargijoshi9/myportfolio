@@ -64,7 +64,7 @@ export default function Cat({ isAwake, onToggleWake }) {
   } = importedCatTheme;
 
   return (
-    <div ref={catRef} className="fixed bottom-6 left-6 z-40 flex flex-col items-center gap-3">
+    <div ref={catRef} className="mascot fixed bottom-6 left-6 z-40 flex flex-col items-center gap-3">
       {/* Fact Popup bubble */}
       <AnimatePresence>
         {isAwake && showPopup && (

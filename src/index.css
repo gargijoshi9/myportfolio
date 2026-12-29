@@ -30,29 +30,27 @@ body {
   min-height: 100vh;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--color-cream-bg);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-text-secondary);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-secondary);
+/* Only tint overlay scrollbars. Leave classic gutters and accessibility modes native. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html.overlay-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  html.overlay-scroll.scrolling { scrollbar-color: #af737d transparent; }
+  @media (prefers-reduced-motion: no-preference) {
+    html.overlay-scroll { transition: scrollbar-color 180ms ease; }
+  }
 }
 
 @theme {
-  --spacing-nav: 4.25rem;
+  --container-6xl: clamp(68.75rem, 50vw + 26rem, 77.5rem);
+  --spacing-nav: clamp(4rem, 4.4vw, 4.25rem);
   --spacing-page: clamp(1rem, 4vw, 3rem);
-  --spacing-section: clamp(2.75rem, 6.25vw, 4.5rem);
-  --text-name: clamp(2.5rem, min(11.2vw, 17cqw), 6rem);
-  --text-section: clamp(2rem, 4.7vw, 3.5rem);
+  --spacing-section: clamp(2.75rem, min(5.5vw, 9svh), 5.5rem);
+  --text-name: clamp(2.5rem, 14vw, 5.25rem);
+  --text-section: clamp(2rem, 1rem + 2.5vw, 3.5rem);
   --text-project: clamp(1.25rem, 2.35vw, 1.75rem);
-  --text-copy: clamp(0.9375rem, 1.565vw, 1.0625rem);
+  --text-copy: clamp(1rem, 1.16vw, 1.0625rem);
   --radius-panel: 1rem;
   --shadow-panel: 0 8px 24px -12px rgb(43 20 24 / 18%);
 }
@@ -72,7 +70,7 @@ body {
   /* Adjacent cream sections share one interval. */
   .section-shell { @apply px-page pt-section; }
   .section-shell:last-child { @apply pb-section; }
-  .section-header { @apply mb-6 md:mb-9; }
+  .section-header { @apply mb-6 md:mb-8; }
   .section-heading { @apply font-heading font-bold text-section tracking-tight leading-[1.13] mt-2 mb-3 md:mb-4; }
   .section-copy { @apply max-w-2xl text-copy leading-relaxed text-text-secondary; }
   .section-label { @apply font-mono text-xs tracking-widest text-accent; }
@@ -89,31 +87,62 @@ body {
   }
 }
 
-/* Share the fixed corner with the last controls instead of padding the page. */
-@utility corner-clear {
-  padding-inline-start: max(0px, 10.75rem - (100vw - min(72rem, 100vw - 2 * var(--spacing-page))) / 2);
-}
-
-@media (max-width: 30rem) and (max-height: 52rem) {
-  .hero-actions {
-    @apply corner-clear justify-end;
-  }
-}
-
-@media (max-width: 30rem) and (max-height: 45rem) {
-  #hero { padding-top: calc(var(--spacing-nav) + 1rem); }
-  #hero .mb-5 { margin-bottom: .625rem; }
-  #hero p { line-height: 1.4; }
-  .hero-interests { @apply corner-clear justify-end; }
-}
-
+/* Use the footer corner when the gutter cannot hold the floating mascot. */
 @media (max-width: 94rem) {
-  :where(main, #contact) :focus-visible { scroll-margin-bottom: 14rem; }
+  .mascot { position: absolute; left: .75rem; bottom: 1rem; }
+  @media (min-width: 64rem) and (min-height: 39rem) {
+    .mascot.over-hero { position: fixed; }
+    /* Keep the social links above the cat on short laptops. */
+    #hero .hero-copy { padding-bottom: max(0rem, 52rem - 100svh); }
+  }
+  #contact footer { min-height: 9rem; justify-content: center; }
+  /* The submit row already clears part of the cat on two-column layouts. */
+  @media (min-width: 64rem) {
+    #contact footer { min-height: 5rem; }
+  }
+  @media (min-width: 92rem) {
+    #contact footer { min-height: 0; }
+  }
+  .project-page, main:has(.art-masonry) { padding-bottom: 13rem; }
+}
+@media (min-width: 48rem) and (max-width: 94rem) {
+  #contact footer { justify-content: space-between; }
+}
+@media (min-width: 94rem) {
+  .mascot { left: clamp(.5rem, (100vw - var(--container-6xl)) / 2 - 9.5rem, 1.5rem); }
+}
+
+@utility corner-clear {
+  padding-inline-start: max(0px, 10.75rem - (100vw - min(var(--container-6xl), 100vw - 2 * var(--spacing-page))) / 2);
+}
+
+#hero {
+  --hero-gap: clamp(1.5rem, 5svh, 4rem);
+  padding-block: calc(var(--spacing-nav) + var(--hero-gap)) var(--hero-gap);
+}
+#hero h1 { font-size: min(var(--text-name), 16cqw); }
+.hero-role { font-size: clamp(1.125rem, 4cqw, 1.625rem); line-height: 1.3; }
+.hero-profile { width: min(100%, 22.5rem); }
+
+@media (min-width: 48rem) {
+  #hero {
+    /* The fixed navigation is included in the border-box minimum. */
+    min-height: min(100svh, max(50rem, 90vw));
+    --hero-gap: clamp(1rem, 12svh - 3.75rem, 4rem);
+    --text-name: clamp(3rem, min(3rem + 2.6vw, 12.5svh), 6rem);
+  }
+  .hero-profile { width: min(100%, clamp(21.25rem, min(14rem + 11vw, 48svh), 26.25rem)); }
+}
+
+@media (min-width: 48rem) and (max-height: 50rem) {
+  :root { --text-section: clamp(2rem, 1rem + 2.25vw, 3.25rem); }
+  .hero-role { font-size: clamp(1.125rem, 3.8cqw, 1.5rem); }
+  #hero p { margin-bottom: 1rem; }
 }
 
 @layer components {
   .project-page {
-    @apply mx-auto pb-56;
+    @apply mx-auto pb-section;
     padding-top: calc(var(--spacing-nav) + 2rem);
     width: calc(100% - 2 * var(--spacing-page));
   }
@@ -122,7 +151,7 @@ body {
 @layer components {
   .project-track {
     margin-inline: calc(-1 * var(--spacing-page));
-    grid-template-columns: min(90vw, clamp(25.25rem, 30vw, 28.25rem));
+    grid-template-columns: min(90vw, clamp(24rem, min(29vw, 52svh), 28.25rem));
     overflow: clip;
     touch-action: pan-y pinch-zoom;
     overscroll-behavior-x: contain;

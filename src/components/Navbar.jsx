@@ -56,7 +56,7 @@ export default function Navbar({ activeSection }) {
           toggle.current.focus();
         }
       }}>
-      <div className="max-w-6xl mx-auto flex items-center gap-3 lg:gap-5 h-nav">
+      <div className="max-w-6xl mx-auto flex items-center gap-3 lg:gap-5 h-[calc(var(--spacing-nav)-1px)]">
         <a href="#hero" onClick={() => setIsOpen(false)} className="flex items-center min-h-11 mr-auto font-mono text-lg font-bold tracking-tight">
           gargi<span className="text-hero-rose">.init()</span>
         </a>
@@ -65,7 +65,7 @@ export default function Navbar({ activeSection }) {
           className="lg:hidden grid place-items-center size-11 text-hero-rose">
           {isOpen ? <X /> : <Menu />}
         </button>
-        <div id="navigation" className={`${isOpen ? "flex" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-var(--spacing-nav))] overflow-y-auto bg-hero-bg px-page pb-5 flex-col font-mono text-sm shadow-lg lg:static lg:flex lg:flex-row lg:items-center lg:gap-4 xl:gap-6 lg:p-0 lg:shadow-none`}>
+        <div id="navigation" className={`${isOpen ? "flex" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-var(--spacing-nav))] overflow-y-auto bg-hero-bg px-page pb-5 flex-col font-mono text-sm shadow-lg lg:static lg:flex lg:flex-row lg:items-center lg:gap-3 xl:gap-5 lg:p-0 lg:shadow-none`}>
           {sections.map(id => (
             <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
               onClick={() => setIsOpen(false)}
