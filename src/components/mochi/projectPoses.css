@@ -1,0 +1,91 @@
+.project-pose {
+  position: absolute;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: auto;
+  transform-origin: center;
+}
+.project-pose[hidden] { display: none; }
+.project-pose::before, .project-pose::after, .project-pose[data-perch=peek] b {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--art) center / contain no-repeat;
+}
+.project-pose[data-perch=peek]::before {
+  clip-path: polygon(0 0,100% 0,100% 72%,86% 72%,70% 75%,30% 75%,14% 72%,0 72%);
+}
+.project-pose[data-perch=peek]::after {
+  clip-path: polygon(0 82%,12% 73%,26% 73%,34% 79%,34% 100%,0 100%);
+  translate: calc(-1 * var(--spread)) var(--grip-shift);
+}
+.project-pose[data-perch=peek] b {
+  clip-path: polygon(66% 79%,74% 73%,88% 73%,100% 82%,100% 100%,66% 100%);
+  translate: var(--spread) var(--grip-shift);
+}
+.project-pose[data-perch=half]::before { clip-path: polygon(0 0,70% 0,70% 53%,80% 68%,80% 100%,0 100%); }
+.project-pose[data-perch=half]::after {
+  clip-path: polygon(70% 0,100% 0,100% 100%,79% 100%,79% 68%,70% 53%);
+  transform-origin: 80% 78%;
+}
+.project-pose[data-perch=sit]::before { clip-path: inset(0 0 29%); }
+.project-pose[data-perch=sit]::after {
+  clip-path: inset(70% 0 0);
+  transform-origin: 88% 70%;
+}
+.project-pose i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.project-pose i::before, .project-pose i::after {
+  content: "";
+  position: absolute;
+  width: 24%;
+  height: 21%;
+  left: 19%;
+  top: 44%;
+  border-radius: 50%;
+  background: linear-gradient(#342832 47%, #090609 48% 60%, #fff4ef 61%);
+}
+.project-pose i::after { left: 58%; }
+.project-pose[data-perch=half] i { width: 61%; height: 75%; rotate: 20deg; translate: -10% 4%; }
+.project-pose[data-perch=sit] i { width: 85%; height: 45%; rotate: 20deg; translate: -10% 4%; }
+.project-pose:is([data-perch=sit],[data-perch=half]) i::before { left: 16%; }
+.project-pose:is([data-perch=sit],[data-perch=half]) i::after { left: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .project-pose:is([data-perch=sit],[data-perch=half])::after { animation: project-tail 7s ease-in-out infinite; }
+  .project-pose i { animation: project-blink 5.7s steps(1) infinite; }
+  .mochi[data-pose=pet] .project-pose i { opacity: 1; animation: none; }
+  .mochi[data-paused=true] .project-pose::after { animation-play-state: paused; }
+}
+@keyframes project-tail { 0%, 76%, 98%, 100% { rotate: 0deg; } 84% { rotate: 5deg; } 92% { rotate: -3deg; } }
+@keyframes project-blink { 0%, 57%, 100% { opacity: 0; } 54.8% { opacity: 1; } }
+.mochi-pet:has(.project-pose:not([hidden])) { pointer-events: none; translate: none !important; }
+.mochi:is([data-place=archive],[data-place=detail]) { --safe-right: env(safe-area-inset-right, 0px); }
+.mochi[data-place=projects] .project-pose { pointer-events: none; }
+.project-pet-target {
+  position: absolute;
+  inset: 0 0 52%;
+  pointer-events: auto;
+}
+
+.mochi:is([data-place=archive],[data-place=detail]) { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+.mochi[data-journey=TRAVELLING] .project-pose,
+.mochi[data-journey=TRAVELLING] .mochi-pet { pointer-events: none; }
+.project-pose[data-perch=jump]::before,
+.project-pose[data-perch=jump]::after,
+.project-pose[data-perch=jump] i { display: none; }
+.mochi[data-journey=RESTING] .project-pose { transform-origin: bottom center; }
+.mochi[data-journey=RESTING]::before {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 14%;
+  width: 72%;
+  height: 4px;
+  background: #441a2026;
+  clip-path: polygon(10% 0,90% 0,90% 25%,100% 25%,100% 75%,90% 75%,90% 100%,10% 100%,10% 75%,0 75%,0 25%,10% 25%);
+}
+.mochi[data-journey=RESTING]:has([data-perch=peek]:not([hidden]))::before { display: none; }
+.mochi[data-journey=RESTING] .mochi-pet { translate: none; }

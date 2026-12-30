@@ -5,11 +5,13 @@ import { placement } from "./placement";
 
 export function useMochiMovement(root, { paused, reduced, manualSleep }) {
   const location = useLocation();
+  const projectPage = location.pathname === "/archive" || location.pathname.startsWith("/projects/");
   const locked = useRef(null);
   const [section, setSection] = useState("");
   const [travel, setTravel] = useState(null);
 
   useLayoutEffect(() => {
+    if (projectPage) return;
     const node = root.current;
     const sections = [...document.querySelectorAll("section[data-mochi-anchor]")]
       .filter(el => perches[el.id]);
@@ -174,7 +176,7 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
       document.fonts.removeEventListener("loadingdone", measure);
       node.style.visibility = "hidden";
     };
-  }, [location, paused, reduced, manualSleep, root]);
+  }, [location, projectPage, paused, reduced, manualSleep, root]);
 
-  return { section, travel, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
+  return { projectPage, location, section, travel, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
 }

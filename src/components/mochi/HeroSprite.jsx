@@ -5,6 +5,7 @@ import corner from "../../assets/mochi/mochi-peek-corner.png";
 import { sheets } from "./mochiConfig";
 import { clips, geometry, heroMotion as config } from "./heroMotion";
 
+import { paintPose, poses } from "./projectPoses";
 import { projectAnchor, projectGreeting, projectMotion, sampleJourney } from "./projectMotion";
 
 let introPlayed = false;
@@ -56,6 +57,8 @@ function drawGrip(image, paws, pose, g, x, y) {
 }
 
 export default function HeroSprite({ root, paused, reduced, petting, section }) {
+  const perch = useRef(null);
+  preload(poses.peek.url, { as: "image" });
   const note = useRef(null);
   const place = useRef(section);
   const sprite = useRef(null);
@@ -86,10 +89,8 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     const nav = document.querySelector('nav[aria-label="Main"]');
     const track = document.querySelector(".project-track");
     const greeting = projectGreeting(note.current);
-    const hop = motionValue(1);
-    let hopAnimation, glanceTimer;
-    let facing = 1;
-    let glance = 0;
+    const rest = perch.current;
+    let dx = 0, dy = 0;
     let landed = false;
     const reveal = motionValue(introPlayed || reduced || scrollY > 0 ? 1 : 0);
     const progress = motionValue(0);
@@ -104,21 +105,29 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       if (!g) return;
       const p = reduced ? (place.current === "projects" ? projectMotion.arrive : 0) : progress.get();
       const resting = p >= projectMotion.arrive;
-      if (landed && !resting) {
-        hopAnimation?.stop();
-        landed = false;
-        hop.set(1);
-        clearTimeout(glanceTimer);
-        glance = 0;
-      }
+      const settle = reduced ? Number(resting) : Math.min(1, Math.max(0, (p-projectMotion.arrive+.022)/.022));
       landed = resting;
       const inView = g.card.y - scrollY <= innerHeight && g.card.y - scrollY - g.size >= g.nav;
       greeting.update(landed && inView);
-      const pose = sampleJourney(g, p, direction, walking, reveal.get(), landed ? glance : look,
-        reaction.current, hop.get(), facing);
+      const pose = sampleJourney(g, p, direction, walking, reveal.get(), look, reaction.current);
       const x = Math.round(pose.x - g.size / 2);
       const y = Math.round(pose.y - g.size);
-      node.style.transform = `translate3d(${x}px,${y}px,0)`;
+      node.style.transform = `translate3d(${x + (resting ? dx : 0)}px,${y + (resting ? dy : 0)}px,0)`;
+      rest.hidden = settle === 0;
+      rest.style.opacity = settle;
+      mask.style.opacity = 1 - settle;
+      if (!resting && settle > 0) {
+        rest.style.left = g.card.x - x - g.card.pose.width/2 + "px";
+        rest.style.top = g.card.y - y - g.card.pose.rise + "px";
+      }
+      mask.hidden = resting;
+      if (resting) {
+        rest.style.left = (g.size - g.card.pose.width)/2 + "px";
+        rest.style.top = g.size - g.card.pose.rise + "px";
+        button.style.visibility = "";
+        paws.hidden = flight.current.hidden = true;
+        return;
+      }
       if (pose.mask === "corner") {
         // Subtract the actual rounded window from the head layer only.
         const left = g.rim - x + (g.mobile ? pose.release * g.headSize : 0);
@@ -152,49 +161,45 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     redraw.current = render;
     reveal.on("change", render);
     progress.on("change", render);
-    hop.on("change", render);
 
-    function inspect(frame) {
-      clearTimeout(glanceTimer);
-      glance = frame;
+    // Follow the moving edge under the perch during swipes. Limit lateral
+    // travel so rapid selections cannot carry the sprite off the carousel.
+    function follow() {
+      if (!g || !landed) return;
+      const card = track.querySelector('[aria-hidden="false"]');
+      const active = card.getBoundingClientRect();
+      const offset = active.left + active.width/2 - document.documentElement.clientWidth/2;
+      // Weight adjacent edges within one paw span when crossing a seam.
+      // The offset returns to zero at either end of a slide.
+      const span = g.card.pose.width/2;
+      dx = reduced ? 0 : Math.round(9 * Math.sin(Math.PI * Math.min(1, Math.abs(offset)/card.offsetWidth)) * Math.sign(offset));
+      const x = g.card.x + dx;
+      let sum = 0, weights = 0;
+      for (const el of track.children) {
+        const r = el.getBoundingClientRect();
+        const weight = Math.max(0, Math.min(x+span, r.right) - Math.max(x-span, r.left));
+        sum += weight * (r.top + scrollY - g.card.y);
+        weights += weight;
+      }
+      if (weights) dy = Math.round(sum/weights);
       render();
-      glanceTimer = setTimeout(() => { glance = 0; render(); }, projectMotion.glance);
     }
-
-    const cards = [...track.children];
-    const selected = () => cards.findIndex(el => el.getAttribute("aria-hidden") === "false");
-    let active = selected();
-    const selection = new MutationObserver(() => {
-      const next = selected();
-      if (next < 0 || next === active) return;
-      const delta = (next - active + cards.length) % cards.length;
-      active = next;
-      if (!landed || reduced) return;
-      facing = delta <= cards.length/2 ? 1 : -1;
-      hopAnimation?.stop();
-      // Keep the current elevation if another selection arrives mid-hop.
-      if (hop.get() === 1) hop.set(0);
-      else if (hop.get() > .5) hop.set(1 - hop.get());
-      hopAnimation = animate(hop, 1, {
-        duration: projectMotion.hopMs/1000, ease: "linear", onComplete: () => inspect(1),
-      });
-    });
-    for (const card of cards) selection.observe(card, { attributes: true, attributeFilter: ["aria-hidden"] });
-
+    const selection = new MutationObserver(follow);
+    selection.observe(track, { subtree: true, attributes: true, attributeFilter: ["style", "aria-hidden"] });
 
     function measure() {
       if (!node.offsetWidth) return;
       g = geometry(hero, profile, node.offsetWidth, nav);
-      g.card = projectAnchor(track, g.size);
+      g.card = projectAnchor(track, g.size, g.headSize);
+      paintPose(rest, g.card.pose);
+      dx = dy = 0;
       g.nav = nav.offsetHeight;
       progress.set(reduced ? 0 : Math.max(0, (scrollY - g.start) / g.length));
       render();
     }
     function watch() {
       idleTimer = setTimeout(() => {
-        if (landed && !reaction.current && hop.get() === 1) {
-          inspect(1 + Math.floor(Math.random()*3));
-        } else if (scrollY < 2 && !reaction.current && reveal.get() === 1) {
+        if (scrollY < 2 && !reaction.current && reveal.get() === 1) {
           const action = Math.random();
           look = action < .55 ? -1 : action < .8 ? 2 : 0;
           if (!look) tween = animate(reveal, [1, 1.045, 1], { duration: .95 });
@@ -250,9 +255,6 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       typing.disconnect();
       selection.disconnect();
       greeting.hide();
-      hopAnimation?.stop();
-      hop.destroy();
-      clearTimeout(glanceTimer);
       resize.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", scroll);
@@ -275,6 +277,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       <span ref={grip} className="mochi-grip" aria-hidden="true" hidden>
         <span /><span />
       </span>
+      <span ref={perch} className="project-pose" hidden aria-hidden="true"><i /><b /><span className="project-pet-target" /></span>
       <span ref={note} className="mochi-project-note" aria-hidden="true" hidden>look what she built! ♡</span>
     </>
   );
