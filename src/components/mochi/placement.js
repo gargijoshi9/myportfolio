@@ -1,3 +1,4 @@
+import { projectAnchor } from "./projectMotion";
 import { perches } from "./mochiConfig";
 
 // Use layout boxes, independent of temporary Motion transforms on stacked
@@ -30,44 +31,31 @@ export function placement(section, size) {
   let feet = bounds[edge] + y;
 
   if (section.id === "hero") {
-    // The empty inline block marks the actual baseline, only after typing.
-    const mark = anchor.querySelector("[data-name-baseline]");
-    if (!mark) return null;
-    const suffix = document.createRange();
-    const text = anchor.firstChild;
-    suffix.setStart(text, text.length - 3);
-    suffix.setEnd(text, text.length);
-    const letters = suffix.getBoundingClientRect();
-    const font = getComputedStyle(anchor);
-    const context = document.createElement("canvas").getContext("2d");
-    context.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
-    const ascent = context.measureText(suffix.toString()).actualBoundingBoxAscent;
-    // Paws center around x=60 in the 96px cell, including the tail at left.
-    left = Math.min(letters.right - size, letters.left + letters.width / 2 - size * 43 / 62) + x;
-    feet = mark.getBoundingClientRect().top + scrollY - ascent + y;
-    const command = section.querySelectorAll(".hero-copy .font-mono span");
-    if ([...command].some(el => textHits(el, left, feet, size))) {
-      left = letters.right - size;
-    }
-    return { left: Math.round(left), top: Math.round(feet - size) };
+    // HeroSprite controls the awake path. Manual sleep rests by the window.
+    const hero = box(section);
+    return { left: Math.round(hero.right * .56 - size / 2), top: hero.bottom - size - 1 };
   }
   if (section.id === "skills") {
     const width = bounds.right - bounds.left;
     left = Math.round(bounds.left + width * config.across - size * 40 / 62 + x);
-    // Align source row 72 with the board lip. Keep the original pixel scale.
-    const hint = section.querySelector("header p");
-    if (textHits(hint, left, feet, size * .68)) {
-      left = Math.min(left, hint.getBoundingClientRect().left - size - 4);
+    // Prefer the open space between the heading and the keyboard hint.
+    const copy = section.querySelectorAll("header h2, header p");
+    const range = document.createRange();
+    const lines = [...copy].flatMap(el => {
+      range.selectNodeContents(el);
+      return [...range.getClientRects()];
+    });
+    const hits = x => lines.some(r => r.bottom + scrollY > feet - size*.7 &&
+      r.right > x && r.left < x + size*.8);
+    while (left > bounds.left && hits(left)) left -= 8;
+    if (left < bounds.left || hits(left)) {
+      left = bounds.right - size - 6;
+      return { left, top: feet - size, scale: .59 };
     }
   }
-  if (section.id === "projects" && textHits(section.querySelector("h2"), left, feet, size)) {
-    // The heading often leaves only 25px above the card. Use its preview
-    // edge instead of obscuring the heading, title or metadata.
-    const preview = anchor.querySelector(config.fallback.selector);
-    if (!preview) return null;
-    const image = box(preview);
-    left = image.right - size + config.fallback.x;
-    feet = image.bottom + config.fallback.y;
+  if (section.id === "projects") {
+    const card = projectAnchor(section.querySelector(".project-track"), size);
+    return { left: card.x - size/2, top: card.y - size, scale: card.restSize/size };
   }
   if (section.id === "art") {
     // Use the free corner above the prints. When the heading wraps,
@@ -82,16 +70,14 @@ export function placement(section, size) {
   if (section.id === "achievements" && textHits(anchor, left, feet, size)) {
     feet = bounds.top;
   }
-  if (section.id === "contact" && innerWidth < 1024) {
+  if (section.id === "contact") {
     const download = section.querySelector("a[download]");
-    const copy = box(anchor.querySelector("p"));
-    feet = Math.min(feet, copy.top - 5);
-    if (download) {
-      const link = box(download);
-      if (link.right > left && feet - size * .76 < link.bottom) {
-        if (innerWidth >= 768) feet = Math.min(copy.top - 5, feet + 30);
-        else left = Math.max(bounds.left, link.left - size - 12);
-      }
+    if (download && box(download).right > left && feet - size * .76 < box(download).bottom) {
+      // A wrapped résumé link can fill the row above the footer.
+      const back = box(anchor.querySelector("a"));
+      left = back.left - size - 12;
+      feet = back.bottom;
+      if (innerWidth < 768) return { left, top: feet - size, scale: .75 };
     }
   }
   return { left, top: feet - size };

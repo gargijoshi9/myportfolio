@@ -120,7 +120,9 @@ function App() {
         </Routes>
       </main>
       {!activeSection && <ContactSection />}
-      <Mochi manualSleep={manualSleep} />
+      <div className="mochi-layer">
+        <Mochi manualSleep={manualSleep} />
+      </div>
     </div>
   );
 }

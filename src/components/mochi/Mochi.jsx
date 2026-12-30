@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { animations, duration, perches, timing } from "./mochiConfig";
+import HeroSprite from "./HeroSprite";
 import MochiSprite from "./MochiSprite";
 import { useMochiMovement } from "./useMochiMovement";
 import "./mochi.css";
@@ -80,7 +81,9 @@ export default function Mochi({ manualSleep }) {
     <div ref={root} className="mochi" data-pose={pose} data-paused={paused} data-manual={manualSleep}>
       <button type="button" className="mochi-pet" aria-label="Pet Mochi"
         onClick={() => { if (!travel) setPetting(true); }}>
-        <MochiSprite pose={perches[section]?.sprites?.[pose] ?? pose} facing={facing} paused={paused} reduced={reduced} />
+        {(section === "hero" || section === "projects") && !manualSleep ? (
+          <HeroSprite root={root} section={section} paused={paused} reduced={reduced} petting={petting} />
+        ) : <MochiSprite pose={perches[section]?.sprites?.[pose] ?? pose} facing={facing} paused={paused} reduced={reduced} />}
       </button>
       {manualSleep && !petting && <span className="mochi-zzz" aria-hidden="true">zZ</span>}
       {petting && (

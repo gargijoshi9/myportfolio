@@ -87,27 +87,6 @@ body {
   }
 }
 
-/* Preserve the compact hero and footer layout independently of the mascot. */
-@media (max-width: 94rem) {
-  @media (min-width: 64rem) and (min-height: 39rem) {
-    #hero .hero-copy { padding-bottom: max(0rem, 52rem - 100svh); }
-  }
-  #contact footer { min-height: 9rem; justify-content: center; }
-  /* The submit row already clears part of the cat on two-column layouts. */
-  @media (min-width: 64rem) {
-    #contact footer { min-height: 5rem; }
-  }
-  @media (min-width: 92rem) {
-    #contact footer { min-height: 0; }
-  }
-}
-@media (min-width: 48rem) and (max-width: 94rem) {
-  #contact footer { justify-content: space-between; }
-}
-@utility corner-clear {
-  padding-inline-start: max(0px, 10.75rem - (100vw - min(var(--container-6xl), 100vw - 2 * var(--spacing-page))) / 2);
-}
-
 #hero {
   --hero-gap: clamp(1.5rem, 5svh, 4rem);
   padding-block: calc(var(--spacing-nav) + var(--hero-gap)) var(--hero-gap);
@@ -123,7 +102,7 @@ body {
     --hero-gap: clamp(1rem, 12svh - 3.75rem, 4rem);
     --text-name: clamp(3rem, min(3rem + 2.6vw, 12.5svh), 6rem);
   }
-  .hero-profile { width: min(100%, clamp(21.25rem, min(14rem + 11vw, 48svh), 26.25rem)); }
+  .hero-profile { width: min(100%, clamp(22.5rem, min(15rem + 11.5vw, 51svh), 27.375rem)); }
 }
 
 @media (min-width: 48rem) and (max-height: 50rem) {

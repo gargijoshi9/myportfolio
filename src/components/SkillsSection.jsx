@@ -63,7 +63,7 @@ export default function SkillsSection() {
             <p className="font-mono text-xs text-text-secondary">↳ press a key to explore</p>
           </div>
         </header>
-        <div className="relative max-w-[1000px] mx-auto mt-[68px]">
+        <div className="relative max-w-[1000px] mx-auto mt-6 md:mt-8">
           <SkillsKeyboard selected={selected} onSelect={setSelected} />
           <SkillDetails skill={selected} />
           <ul className="skill-legend">

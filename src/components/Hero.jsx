@@ -165,7 +165,7 @@ export default function Hero() {
               <img
                 src={`${import.meta.env.BASE_URL}gargi-900.webp`}
                 srcSet={`${import.meta.env.BASE_URL}gargi-440.webp 440w, ${import.meta.env.BASE_URL}gargi-900.webp 900w`}
-                sizes="(min-width: 1024px) clamp(306px, 26vw, 386px), (min-width: 768px) 32vw, min(334px, 86vw)"
+                sizes="(min-width: 1024px) clamp(326px, 28vw, 404px), (min-width: 768px) 32vw, min(334px, 86vw)"
                 alt="Duotone portrait of Gargi Joshi" width={900} height={900}
                 fetchPriority="high"
                 className="w-full h-full object-cover contrast-[1.14] brightness-[0.97] saturate-[1.12] motion-safe:group-hover:scale-[1.03] transition-all duration-500 ease-out"
@@ -254,9 +254,7 @@ function AnimatedName() {
       aria-label={fullName}
       className="font-heading font-bold tracking-tight text-white flex items-center whitespace-nowrap leading-[1.1] min-h-[1.1em]"
     >
-      <span aria-hidden="true" data-typed-name="">
-        {typedText}{typedText === fullName && <span className="inline-block" data-name-baseline="" />}
-      </span>
+      <span aria-hidden="true" data-name-complete={typedText === fullName}>{typedText}</span>
 
       <motion.span
         aria-hidden="true"

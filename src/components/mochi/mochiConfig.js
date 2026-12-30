@@ -32,12 +32,12 @@ export const duration = name => animations[name].durations.reduce((sum, ms) => s
 // Offsets are CSS pixels from the right edge and the chosen baseline.
 // Negative x moves inward. Positive y lowers the paws.
 export const perches = {
-  hero: { selector: "[data-typed-name]", x: 0, y: 1 },
+  hero: { selector: ".hero-profile", stayAwake: true, x: 0, y: 0 },
   projects: { selector: '.project-track [aria-roledescription="slide"][aria-hidden="false"]',
-    x: -18, y: 1, mobile: { x: -10 }, fallback: { selector: ".aspect-video", x: -5, y: 0 } },
+    across: .79, x: 0, y: 1, stayAwake: true },
   experience: { selector: 'article:has(> [aria-hidden="false"])', x: -22, y: 1, mobile: { x: -10 } },
   skills: { selector: ".skills-board", across: .82, sprites: { idle: "peek", pet: "peekPet" }, x: 0, y: 0, stayAwake: true },
   achievements: { selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
   art: { selector: ".scrapbook", x: -8, y: 0 },
-  contact: { selector: "footer", pose: "sleep", x: -16, y: 0, mobile: { x: -10, y: 20 } },
+  contact: { selector: "footer", pose: "sleep", x: -16, y: 0, mobile: { x: -6, y: -3 } },
 };

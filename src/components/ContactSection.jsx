@@ -93,7 +93,7 @@ export default function ContactSection() {
             <label>Message
               <textarea name="message" required readOnly={sending} rows={4} className={field} placeholder="What's on your mind?" />
             </label>
-            <div className="flex flex-wrap items-center gap-4 lg:max-[1504px]:justify-end lg:max-[1504px]:mt-4">
+            <div className="flex flex-wrap items-center gap-4">
               <button type="submit" disabled={sending} className="inline-flex gap-2 items-center rounded-full px-6 py-3 bg-hero-rose text-hero-bg font-semibold hover:bg-white transition-colors cursor-pointer disabled:cursor-wait">
                 {sending ? <>Sending… <LoaderCircle size={18} className="animate-spin" /></> : <>Send Message <ArrowUpRight size={18} /></>}
               </button>
@@ -123,7 +123,7 @@ export default function ContactSection() {
                 <ArrowUpRight className="ml-auto text-hero-rose" size={18} />
               </a>
             ))}
-            <div className="max-lg:corner-clear">
+            <div>
               <div className="flex items-center gap-3"><FileText size={20} className="text-hero-rose" /> Resume.pdf</div>
               <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
                 <button type="button" className={action} aria-expanded={isResumeOpen} aria-controls="resume-preview"
@@ -148,7 +148,7 @@ export default function ContactSection() {
           )}
         </div>
 
-        <footer data-mochi-anchor="footer" className="corner-clear mt-6 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
+        <footer data-mochi-anchor="footer" className="mt-6 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
           <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
           <a href="#hero" className={`${action} shrink-0`}><ArrowUp size={16} /> Back to top</a>
         </footer>

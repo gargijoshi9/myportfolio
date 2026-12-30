@@ -1,14 +1,19 @@
-.mochi {
-  z-index: 45;
-  font: 12px var(--font-mono);
-  color: var(--color-accent);
+/* Clip only the independent overlay to the app's existing content box. */
+.mochi-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 42;
 }
 .mochi {
+  --mochi-size: 100px;
+  font: 12px var(--font-mono);
+  color: var(--color-accent);
   position: absolute;
   top: 0;
   left: 0;
   /* Visible sitting width. The seated cat spans 62 of 96 source pixels. */
-  --mochi-size: 100px;
   --mochi-frame: calc(var(--mochi-size) * 96 / 62);
   @supports (width: round(nearest, 1px, 1px)) {
     --mochi-frame: round(nearest, calc(var(--mochi-size) * 96 / 62), 1px);
@@ -108,3 +113,88 @@ body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) .mochi {
   .mochi-heart { bottom: 80%; }
 }
 .mochi[data-place=skills][data-pose=pet] .mochi-sprite { bottom: -25%; }
+
+.hero-mochi-sprite {
+  position: absolute;
+  bottom: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.mochi[data-place=hero][data-manual=false] .mochi-pet:hover { translate: none; }
+
+/* Limit the interactive region to the visible frame, excluding transparent padding. */
+.mochi-pet:has(.hero-mochi-sprite) { pointer-events: none; }
+.mochi-pet .hero-mochi-sprite { pointer-events: auto; }
+.mochi[data-place=projects] .mochi-zzz { display: none; }
+.mochi-project-note {
+  position: absolute;
+  bottom: 8px;
+  left: calc(100% + 8px);
+  padding: 6px 9px;
+  white-space: nowrap;
+  font: 11px var(--font-mono);
+  background: var(--color-cream-bg);
+  color: var(--color-accent);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.mochi-project-note::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: inherit;
+  box-shadow: -1px 0, 0 -1px, 0 1px, -3px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-project-note:not([hidden]) { animation: note-in 150ms ease-out; }
+}
+@keyframes note-in { from { translate: -3px 0; opacity: .3; } }
+
+.mochi-window-mask, .mochi-grip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mochi-grip > span {
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: auto;
+}
+
+/* Eyelids follow the illustrated face, independently of the fixed paws. */
+.hero-mochi-sprite.mochi-blink::before,
+.hero-mochi-sprite.mochi-blink::after {
+  content: "";
+  position: absolute;
+  width: 19%;
+  height: 16%;
+  left: 28%;
+  top: 45%;
+  rotate: -27deg;
+  border-radius: 50%;
+  background: linear-gradient(#352932 48%, #090609 49% 61%, #fff0ef 62%);
+}
+.hero-mochi-sprite.mochi-blink::after { left: 55%; top: 31%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mochi-sprite.mochi-curious {
+    animation: corner-tilt 800ms ease-in-out;
+  }
+  .hero-mochi-sprite.mochi-curious::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    clip-path: polygon(41% 22%, 47% 0, 66% 0, 74% 25%);
+    transform-origin: 57% 22%;
+    animation: corner-ear 240ms ease-out;
+  }
+}
+@keyframes corner-tilt { 45% { rotate: -3deg; } }
+@keyframes corner-ear { 40% { rotate: 6deg; } }

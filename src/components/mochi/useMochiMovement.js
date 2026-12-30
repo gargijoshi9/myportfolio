@@ -27,17 +27,19 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     let bounds;
     let timer;
     let animation;
-    let slideTimer;
-    let sliding = false;
     let pending = false;
     let lastScroll = scrollY;
     let lastTime = performance.now();
     const nav = document.querySelector('nav[aria-label="Main"]');
 
     function position() {
-      const point = current && placement(current, node.offsetWidth);
-      node.style.visibility = point && !sliding ? "visible" : "hidden";
+      const point = ["hero", "projects"].includes(current?.id) && !manualSleep
+        ? { left: 0, top: 0 }
+        : current && placement(current, node.offsetWidth);
+      node.style.visibility = point ? "visible" : "hidden";
       if (point) {
+        node.style.transformOrigin = "bottom center";
+        node.style.scale = point.scale ? String(point.scale) : "";
         node.style.left = point.left + "px";
         node.style.top = point.top + "px";
       }
@@ -105,12 +107,20 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
         const line = scrollY + center;
         if (line >= starts[i] - band && line < (starts[i + 1] ?? Infinity) + band) index = i;
       }
+      // Keep the hero until the ground path reaches the navbar, even when
+      // Projects already occupies the middle of the viewport.
+      if (!reduced && index <= 1) {
+        const threshold = bounds.handoff - (current?.id === "projects" ? 8 : 0);
+        if (scrollY < threshold) index = 0;
+        else index = Math.max(1, index);
+      }
       const target = sections.find(el => el.id === locked.current) ?? sections[Math.max(0, index)];
       if (target === destination) return;
       destination = target;
       cancel();
       if (target === current) return;
-      if (!current || manualSleep || reduced) attach(target);
+      if (target.id === "hero" || (current?.id === "hero" && target.id === "projects") ||
+          !current || manualSleep || reduced) attach(target);
       else {
         pending = true;
         timer = setTimeout(() => move(target), timing.settle);
@@ -135,6 +145,7 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
       const height = innerHeight - top;
       bounds = {
         starts: sections.map(el => el.getBoundingClientRect().top + scrollY),
+        handoff: sections[0].getBoundingClientRect().bottom + scrollY - top - node.offsetWidth * 1.17,
         center: top + height * .5,
         band: Math.min(48, height * .06),
         end: document.documentElement.scrollHeight - innerHeight,
@@ -143,22 +154,6 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
       position();
     }
 
-    // A slide's layout slot stays centered while the rendered card moves.
-    // Hide the sprite during the swipe so it never floats over moving titles.
-    const track = document.querySelector(".project-track");
-    const slides = new MutationObserver(() => {
-      if (current?.id !== "projects") return;
-      sliding = true;
-      node.style.visibility = "hidden";
-      clearTimeout(slideTimer);
-      slideTimer = setTimeout(() => {
-        sliding = false;
-        position();
-      }, 65);
-    });
-    if (track) for (const slide of track.children) {
-      slides.observe(slide, { attributes: true, attributeFilter: ["style", "aria-hidden"] });
-    }
     const resize = new ResizeObserver(measure);
     for (const el of [node, nav, document.body, ...sections]) resize.observe(el);
     for (const el of sections) {
@@ -172,9 +167,7 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     if (!manualSleep) window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       cancel();
-      clearTimeout(slideTimer);
       cancelAnimationFrame(firstFrame);
-      slides.disconnect();
       resize.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", scroll);
