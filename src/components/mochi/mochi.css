@@ -104,15 +104,43 @@ body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) .mochi {
   body:has([aria-controls=navigation][aria-expanded=true]) .mochi { display: none; }
 }
 
-/* The peeking sheets include paws and more transparent space than the base. */
 .mochi[data-place=skills] .mochi-zzz { display: none; }
-.mochi[data-place=skills]:is([data-pose=idle], [data-pose=pet]) {
-  --mochi-frame: calc(var(--mochi-size) * 1.16);
-  .mochi-sprite { bottom: -29%; }
-  .mochi-pet { clip-path: inset(22% 0 -12%); }
-  .mochi-heart { bottom: 80%; }
+.mochi-seated { position: absolute; inset: 0; }
+.mochi[data-stage=experience] .mochi-seated { pointer-events: auto; }
+.mochi[data-stage] .mochi-pet:hover { translate: none; }
+.mochi[data-stage=experience][data-pose=pet] .mochi-pet { animation: none; }
+.mochi[data-stage] .mochi-relaxed { transform-origin: bottom center; }
+.mochi[data-stage]:not([data-stage=keyboard]) .mochi-relaxed,
+.mochi[data-stage=jump] .hero-mochi-sprite { pointer-events: none; }
+.mochi-supervise {
+  --safe-left: env(safe-area-inset-left, 0px);
+  position: absolute;
+  padding: 5px 8px;
+  background: var(--color-cream-bg);
+  color: var(--color-hero-bg);
+  font: 11px/1.35 var(--font-mono);
+  white-space: nowrap;
+  box-shadow: 2px 0, -2px 0, 0 2px, 0 -2px, 3px 4px #1e0a0c55;
+  pointer-events: none;
 }
-.mochi[data-place=skills][data-pose=pet] .mochi-sprite { bottom: -25%; }
+.mochi-supervise::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: inherit;
+  box-shadow: 0 -2px, 0 2px, 3px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-supervise:not([hidden]) { animation: supervise 2.1s both; }
+}
+@keyframes supervise {
+  0% { opacity: 0; translate: 3px 2px; }
+  6%, 91% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; }
+}
 
 .hero-mochi-sprite {
   position: absolute;
@@ -198,3 +226,38 @@ body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) .mochi {
 }
 @keyframes corner-tilt { 45% { rotate: -3deg; } }
 @keyframes corner-ear { 40% { rotate: 6deg; } }
+
+.mochi-seated { transform-origin: bottom center; }
+.mochi-supervise[data-for=keyboard] {
+  --outline: var(--color-accent);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  padding: 3px 7px;
+  line-height: 1.2;
+  box-shadow: 0 2px 3px #3a141812;
+}
+.mochi-supervise[data-for=keyboard]::after {
+  width: 6px;
+  height: 6px;
+  top: calc(50% - 3px);
+  left: calc(100% - 3px);
+  rotate: 45deg;
+  border: solid var(--outline);
+  border-width: 1px 1px 0 0;
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  .mochi-supervise[data-for=keyboard] {
+    --outline: var(--color-hero-rose);
+    background: var(--color-hero-bg);
+    color: var(--color-cream-bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-supervise[data-for=keyboard]:not([hidden]) { animation: keyboard-note 2.1s ease both; }
+}
+@keyframes keyboard-note {
+  0% { opacity: 0; translate: 0 3px; }
+  8%, 90% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; }
+}

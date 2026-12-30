@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { preload } from "react-dom";
 import { animations, sheets } from "./mochiConfig";
 
-export default function MochiSprite({ pose, paused, reduced, facing }) {
+export default function MochiSprite({ pose, paused, reduced, facing, steady = false }) {
   const sprite = useRef(null);
   const animation = animations[pose] ?? animations.idle;
   const sheet = sheets[animation.sheet];
@@ -23,7 +23,7 @@ export default function MochiSprite({ pose, paused, reduced, facing }) {
       let delay = durations[i];
       if (blink && i === 0) {
         delay = blink[0] + Math.random() * (blink[1] - blink[0]);
-        if (Math.random() < 0.35) {
+        if (!steady && Math.random() < 0.35) {
           breath = element.animate([{ translate: "0 0" }, { translate: "0 -1px" }, { translate: "0 0" }],
             { duration: 1800, easing: "ease-in-out" });
         }
@@ -35,7 +35,7 @@ export default function MochiSprite({ pose, paused, reduced, facing }) {
       clearTimeout(timer);
       breath?.cancel();
     };
-  }, [animation, sheet, reduced, paused]);
+  }, [animation, sheet, reduced, paused, steady]);
 
   return (
     <span className="mochi-sprite" aria-hidden="true" ref={sprite}

@@ -89,3 +89,13 @@
 }
 .mochi[data-journey=RESTING]:has([data-perch=peek]:not([hidden]))::before { display: none; }
 .mochi[data-journey=RESTING] .mochi-pet { translate: none; }
+
+/* The carousel uses the complete top-peek artwork, including the collar. */
+.project-pose.featured-peek[data-perch=peek]::before { clip-path: none; }
+.project-pose.featured-peek[data-perch=peek]::after,
+.featured-peek:has(.featured-glance:not([hidden]))::before { display: none; }
+.featured-glance {
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}

@@ -82,11 +82,11 @@ export default function Mochi({ manualSleep }) {
   return (
     <div ref={root} className="mochi" data-pose={pose} data-paused={paused} data-manual={manualSleep}>
       <button type="button" className="mochi-pet" aria-label="Pet Mochi"
-        onClick={() => { if (!travel) setPetting(true); }}>
+        onClick={() => { if (!travel && root.current.dataset.stage !== "keyboard") setPetting(true); }}>
         {projectPage ? (
           <ProjectPerch pathname={location.pathname} search={location.search}
             reduced={reduced} paused={paused} manualSleep={manualSleep} />
-        ) : (section === "hero" || section === "projects") && !manualSleep ? (
+        ) : ["hero", "projects", "experience", "skills"].includes(section) && !manualSleep ? (
           <HeroSprite root={root} section={section} paused={paused} reduced={reduced} petting={petting} />
         ) : <MochiSprite pose={perches[section]?.sprites?.[pose] ?? pose} facing={facing} paused={paused} reduced={reduced} />}
       </button>

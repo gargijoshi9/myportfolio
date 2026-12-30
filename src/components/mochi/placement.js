@@ -35,6 +35,10 @@ export function placement(section, size) {
     const hero = box(section);
     return { left: Math.round(hero.right * .56 - size / 2), top: hero.bottom - size - 1 };
   }
+  if (section.id === "experience") {
+    // The active card occupies the grid content box, below its top padding.
+    feet += parseFloat(getComputedStyle(anchor).paddingTop);
+  }
   if (section.id === "skills") {
     const width = bounds.right - bounds.left;
     left = Math.round(bounds.left + width * config.across - size * 40 / 62 + x);

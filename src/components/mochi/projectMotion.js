@@ -22,7 +22,6 @@ export function projectAnchor(track, size, heroSize) {
   const center = rect.left + rect.width/2;
   const style = getComputedStyle(track);
   const top = rect.top + parseFloat(style.paddingTop);
-  const extra = parseFloat(style.getPropertyValue("--peek-gap")) || 0;
   const right = center + card.offsetWidth/2;
   const head = referenceHead(size, heroSize);
   const viewport = document.documentElement.clientWidth;
@@ -31,18 +30,16 @@ export function projectAnchor(track, size, heroSize) {
   ctx.font = font.fontWeight + " " + font.fontSize + " " + font.fontFamily;
   const metrics = ctx.measureText(heading.textContent.trim().split(/\s+/).pop());
   const descent = Math.max(0, (metrics.fontBoundingBoxDescent || 0) - metrics.actualBoundingBoxDescent);
-  const max = right - head*.54 - 8;
-  const preferred = Math.min(max, center + card.offsetWidth*(viewport < 768 ? .38 : .325));
-  const gap = x => Math.min(...lines.filter(r => r.left < x + head*.52 && r.right > x - head*.52)
-    .map(r => top - r.bottom + descent - 2));
-  let x = preferred;
-  for (let test = preferred; test <= max && gap(x) < head*.88; test += 3) {
-    if (gap(test) > gap(x)) x = test;
-  }
-  const clearance = Math.max(18, gap(x));
-  // Reserve the extra gap for lifting the face, keeping its original size.
-  const face = Math.min(head, Math.max(18, clearance - extra)/.49);
-  const pose = dimensions("peek", face, clearance);
+  // Keep the paw line on the card and let the ear tips cross the last
+  // line of lettering, including when the mobile heading wraps.
+  const last = lines.at(-1);
+  const gap = top - last.bottom + descent;
+  const overlap = viewport < 768 ? 4 : 7;
+  const face = Math.min(head*1.45, Math.max(head, (gap+overlap)*292/256));
+  const pose = dimensions("peek", face, gap+overlap);
+  const preferred = center + card.offsetWidth*(viewport < 768 ? .38 : .325);
+  const x = Math.min(right-pose.width/2-8, preferred,
+    Math.max(center+card.offsetWidth*.24, last.right-pose.width*.12));
   const textRight = Math.max(...lines.map(line => line.right));
   const flightSize = Math.min(size, Math.max(head*.84, (viewport - textRight - 5)/1.18));
   return {

@@ -35,7 +35,7 @@ export const perches = {
   hero: { selector: ".hero-profile", stayAwake: true, x: 0, y: 0 },
   projects: { selector: '.project-track [aria-roledescription="slide"][aria-hidden="false"]',
     across: .79, x: 0, y: 1, stayAwake: true },
-  experience: { selector: 'article:has(> [aria-hidden="false"])', x: -22, y: 1, mobile: { x: -10 } },
+  experience: { selector: ".touch-pan-y", stayAwake: true, x: -22, y: 1, mobile: { x: -10 } },
   skills: { selector: ".skills-board", across: .82, sprites: { idle: "peek", pet: "peekPet" }, x: 0, y: 0, stayAwake: true },
   achievements: { selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
   art: { selector: ".scrapbook", x: -8, y: 0 },

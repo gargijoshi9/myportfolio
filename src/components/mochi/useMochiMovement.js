@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { perches, timing } from "./mochiConfig";
 import { placement } from "./placement";
 
+const followsScroll = id => ["hero", "projects", "experience", "skills"].includes(id);
+
 export function useMochiMovement(root, { paused, reduced, manualSleep }) {
   const location = useLocation();
   const projectPage = location.pathname === "/archive" || location.pathname.startsWith("/projects/");
@@ -35,7 +37,7 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     const nav = document.querySelector('nav[aria-label="Main"]');
 
     function position() {
-      const point = ["hero", "projects"].includes(current?.id) && !manualSleep
+      const point = followsScroll(current?.id) && !manualSleep
         ? { left: 0, top: 0 }
         : current && placement(current, node.offsetWidth);
       node.style.visibility = point ? "visible" : "hidden";
@@ -121,7 +123,7 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
       destination = target;
       cancel();
       if (target === current) return;
-      if (target.id === "hero" || (current?.id === "hero" && target.id === "projects") ||
+      if (target.id === "hero" || (followsScroll(current?.id) && followsScroll(target.id)) ||
           !current || manualSleep || reduced) attach(target);
       else {
         pending = true;

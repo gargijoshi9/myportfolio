@@ -234,7 +234,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
 
   return (
     <span ref={host} style={{ display: "contents" }}>
-      <span ref={main} className="project-pose" hidden={manualSleep || asleep} aria-hidden="true"><i /><b /></span>
+      <span ref={main} className="project-pose" hidden={manualSleep || asleep} aria-hidden="true"><b /></span>
       {(manualSleep || asleep) && <MochiSprite pose="sleep" facing={1} reduced={reduced} paused={paused} />}
     </span>
   );

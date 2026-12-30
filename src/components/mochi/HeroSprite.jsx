@@ -5,8 +5,15 @@ import corner from "../../assets/mochi/mochi-peek-corner.png";
 import { sheets } from "./mochiConfig";
 import { clips, geometry, heroMotion as config } from "./heroMotion";
 
+import MochiSprite from "./MochiSprite";
+import { measureJourney, sampleSections } from "./sectionJourney";
 import { paintPose, poses } from "./projectPoses";
 import { projectAnchor, projectGreeting, projectMotion, sampleJourney } from "./projectMotion";
+
+const keyboardMessages = [
+  "my favourite is python.", "psst... press a key!", "i supervise the coding.",
+  "professional bug hunter.", "i prefer the spacebar.", "meow.exe",
+];
 
 let introPlayed = false;
 
@@ -58,9 +65,15 @@ function drawGrip(image, paws, pose, g, x, y) {
 
 export default function HeroSprite({ root, paused, reduced, petting, section }) {
   const perch = useRef(null);
+  const glance = useRef(null);
   preload(poses.peek.url, { as: "image" });
   const note = useRef(null);
   const place = useRef(section);
+  const seated = useRef(null);
+  const relaxed = useRef(null);
+  const ledgeBlink = useRef(null);
+  const speech = useRef(null);
+  preload(poses.half.url, { as: "image" });
   const sprite = useRef(null);
   const flight = useRef(null);
   preload(corner, { as: "image" });
@@ -88,8 +101,53 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     const name = hero.querySelector("[data-name-complete]");
     const nav = document.querySelector('nav[aria-label="Main"]');
     const track = document.querySelector(".project-track");
+    const experience = document.getElementById("experience");
+    const skills = document.getElementById("skills");
+    const bubble = speech.current;
+    const seat = seated.current;
+    const half = relaxed.current;
+    let bubbleTimer, painted;
+    function closeBubble() {
+      clearTimeout(bubbleTimer);
+      bubble.hidden = true;
+    }
+    function supervise() {
+      const stage = node.dataset.stage;
+      if (!bubble.hidden || (stage !== "experience" && stage !== "keyboard")) return;
+      const keyboard = stage === "keyboard";
+      bubble.dataset.for = stage;
+      bubble.textContent = keyboard
+        ? keyboardMessages[Math.floor(Math.random()*keyboardMessages.length)]
+        : "she works. i supervise.";
+      const box = node.getBoundingClientRect();
+      bubble.hidden = false;
+      const inset = parseFloat(getComputedStyle(bubble).getPropertyValue("--safe-left")) || 0;
+      const edge = keyboard ? half.getBoundingClientRect().left-box.left : 0;
+      const left = Math.max(inset+8-box.left, edge-bubble.offsetWidth-7);
+      const top = keyboard ? box.height-bubble.offsetHeight-2
+        : Math.max(nav.offsetHeight+4-box.top, box.height*.56-bubble.offsetHeight/2);
+      if (left+bubble.offsetWidth > edge || box.top+top < nav.offsetHeight || top+bubble.offsetHeight > box.height ||
+          box.top+top+bubble.offsetHeight > innerHeight) return closeBubble();
+      bubble.style.left = left+"px";
+      bubble.style.top = top+"px";
+      bubbleTimer = setTimeout(closeBubble, 2100);
+    }
+    button.addEventListener("click", supervise);
     const greeting = projectGreeting(note.current);
     const rest = perch.current;
+    const expression = glance.current;
+    let glanceTimer;
+    let glanceFrame = 0;
+    function glanceAt(frame) {
+      if (reduced || !landed || reaction.current || glanceTimer) return;
+      glanceFrame = frame;
+      render();
+      glanceTimer = setTimeout(() => {
+        glanceFrame = 0;
+        glanceTimer = null;
+        render();
+      }, 850);
+    }
     let dx = 0, dy = 0;
     let landed = false;
     const reveal = motionValue(introPlayed || reduced || scrollY > 0 ? 1 : 0);
@@ -103,6 +161,66 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
 
     function render() {
       if (!g) return;
+      const stage = sampleSections(g.route, scrollY, place.current, reduced);
+      if (!bubble.hidden && stage?.name !== bubble.dataset.for) closeBubble();
+      seat.style.scale = stage?.crouch ? "1 " + stage.crouch : "";
+      seat.hidden = stage?.name !== "experience";
+      half.hidden = !stage?.pose;
+      if (stage) {
+        expression.hidden = true;
+        node.dataset.stage = stage.name;
+        landed = false;
+        greeting.hide();
+        button.style.visibility = "";
+        mask.hidden = paws.hidden = true;
+        const jump = stage.name === "jump";
+        flight.current.hidden = !jump;
+        const releasing = jump && stage.release < 1;
+        const offset = releasing && stage.from === g.card ? 1-stage.release : 0;
+        const x = Math.round(stage.x-g.size/2) + dx*offset;
+        const y = Math.round(stage.y-g.size) + dy*offset;
+        node.style.transform = `translate3d(${x}px,${y}px,0)`;
+        rest.hidden = !offset;
+        if (offset) {
+          rest.style.opacity = offset;
+          rest.style.left = (g.size-g.card.pose.width)/2+"px";
+          rest.style.top = g.size-g.card.pose.rise+"px";
+        }
+        if (jump) {
+          const frame = clips.leap.frames[stage.frame];
+          draw(flight.current, { clip: "leap", frame: stage.frame, direction: stage.facing,
+            scale: stage.flight*clips.leap.unit/(frame[2]-frame[0]+1) }, g.size);
+          flight.current.style.opacity = stage.release*(1-stage.settle);
+          seat.hidden = !releasing || !!offset;
+          seat.style.opacity = 1-stage.release;
+          if (stage.settle && stage.to === g.route.seat) {
+            seat.hidden = false;
+            seat.style.opacity = stage.settle;
+          }
+        }
+        const landing = jump ? stage.to : stage;
+        if (landing.pose && (!jump || stage.settle)) {
+          half.hidden = false;
+          half.style.opacity = jump ? stage.settle : 1;
+          if (painted !== landing.pose) {
+            // The ledge eyelids do not match the tilted keyboard artwork.
+            ledgeBlink.current.hidden = landing === g.route.keyboard;
+            paintPose(half, landing.pose);
+            half.style.left = (g.size-landing.pose.width)/2+"px";
+            half.style.top = g.size-landing.pose.rise+"px";
+            painted = landing.pose;
+          }
+          half.style.scale = "1 " + (stage.squat ?? 1);
+        } else if (!jump) {
+          seat.style.opacity = 1;
+        }
+        if (!bubble.hidden) {
+          const rect = bubble.getBoundingClientRect();
+          if (rect.top < g.nav || rect.bottom > innerHeight) closeBubble();
+        }
+        return;
+      }
+      delete node.dataset.stage;
       const p = reduced ? (place.current === "projects" ? projectMotion.arrive : 0) : progress.get();
       const resting = p >= projectMotion.arrive;
       const settle = reduced ? Number(resting) : Math.min(1, Math.max(0, (p-projectMotion.arrive+.022)/.022));
@@ -121,6 +239,17 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         rest.style.top = g.card.y - y - g.card.pose.rise + "px";
       }
       mask.hidden = resting;
+      const frame = !reduced && resting && (reaction.current ? 3 : glanceFrame);
+      expression.hidden = !frame;
+      if (frame) {
+        const [left, top, right, bottom] = clips.peek.frames[frame];
+        const width = g.card.pose.width;
+        // Each peek has a different transparent border. Register the
+        // illustrated paw centres with the same rim as the resting PNG.
+        const scale = width*.90/(right-left+1);
+        draw(expression, { clip: "peek", frame, scale: scale*clips.peek.unit }, width);
+        expression.style.bottom = (width-g.card.pose.rise-(bottom-top+1)*scale*.12)+"px";
+      }
       if (resting) {
         rest.style.left = (g.size - g.card.pose.width)/2 + "px";
         rest.style.top = g.size - g.card.pose.rise + "px";
@@ -184,22 +313,34 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       if (weights) dy = Math.round(sum/weights);
       render();
     }
-    const selection = new MutationObserver(follow);
+    let selected = track.querySelector('[aria-hidden="false"]');
+    const selection = new MutationObserver(() => {
+      follow();
+      const active = track.querySelector('[aria-hidden="false"]');
+      if (active !== selected) {
+        const next = selected.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING;
+        selected = active;
+        glanceAt(next ? 2 : 1);
+      }
+    });
     selection.observe(track, { subtree: true, attributes: true, attributeFilter: ["style", "aria-hidden"] });
 
     function measure() {
+      if (bubble.dataset.for === "keyboard") closeBubble();
       if (!node.offsetWidth) return;
       g = geometry(hero, profile, node.offsetWidth, nav);
       g.card = projectAnchor(track, g.size, g.headSize);
       paintPose(rest, g.card.pose);
       dx = dy = 0;
       g.nav = nav.offsetHeight;
+      g.route = measureJourney(g, experience, skills, track);
       progress.set(reduced ? 0 : Math.max(0, (scrollY - g.start) / g.length));
       render();
     }
     function watch() {
       idleTimer = setTimeout(() => {
-        if (scrollY < 2 && !reaction.current && reveal.get() === 1) {
+        if (landed) glanceAt(1 + Math.floor(Math.random()*3));
+        else if (scrollY < 2 && !reaction.current && reveal.get() === 1) {
           const action = Math.random();
           look = action < .55 ? -1 : action < .8 ? 2 : 0;
           if (!look) tween = animate(reveal, [1, 1.045, 1], { duration: .95 });
@@ -240,7 +381,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     }
     const typing = new MutationObserver(start);
     const resize = new ResizeObserver(measure);
-    for (const el of [hero, profile, nav, node, track, track.parentElement, document.getElementById("projects-heading")]) resize.observe(el);
+    for (const el of [experience, experience.querySelector(".touch-pan-y"), skills, skills.querySelector(".skills-board"), hero, profile, nav, node, track, track.parentElement, document.getElementById("projects-heading")]) resize.observe(el);
     measure();
     if (reveal.get()) introPlayed = true;
     if (!reduced) {
@@ -252,8 +393,12 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       redraw.current = null;
+      closeBubble();
+      button.removeEventListener("click", supervise);
+      delete node.dataset.stage;
       typing.disconnect();
       selection.disconnect();
+      clearTimeout(glanceTimer);
       greeting.hide();
       resize.disconnect();
       window.removeEventListener("resize", measure);
@@ -277,7 +422,15 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       <span ref={grip} className="mochi-grip" aria-hidden="true" hidden>
         <span /><span />
       </span>
-      <span ref={perch} className="project-pose" hidden aria-hidden="true"><i /><b /><span className="project-pet-target" /></span>
+      <span ref={perch} className="project-pose featured-peek" hidden aria-hidden="true">
+        <span ref={glance} className="featured-glance" hidden />
+        <span className="project-pet-target" />
+      </span>
+      <span ref={seated} className="mochi-seated" hidden>
+        <MochiSprite pose={petting ? "pet" : "idle"} steady facing={1} reduced={reduced} paused={paused || section !== "experience"} />
+      </span>
+      <span ref={relaxed} className="project-pose mochi-relaxed" aria-hidden="true" hidden><i ref={ledgeBlink} hidden /></span>
+      <span ref={speech} role="status" className="mochi-supervise" hidden />
       <span ref={note} className="mochi-project-note" aria-hidden="true" hidden>look what she built! ♡</span>
     </>
   );
