@@ -5,6 +5,7 @@ import corner from "../../assets/mochi/mochi-peek-corner.png";
 import { sheets } from "./mochiConfig";
 import { clips, geometry, heroMotion as config } from "./heroMotion";
 
+import { closingSprite } from "./closingSprite";
 import MochiSprite from "./MochiSprite";
 import { measureJourney, sampleSections } from "./sectionJourney";
 import { paintPose, poses } from "./projectPoses";
@@ -64,6 +65,9 @@ function drawGrip(image, paws, pose, g, x, y) {
 }
 
 export default function HeroSprite({ root, paused, reduced, petting, section }) {
+  const closing = useRef(null);
+  const message = useRef(null);
+  const love = useRef(null);
   const perch = useRef(null);
   const glance = useRef(null);
   preload(poses.peek.url, { as: "image" });
@@ -97,6 +101,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     const paws = grip.current;
     const hero = document.getElementById("hero");
     if (!hero) return;
+    const final = closingSprite(node, closing.current, message.current, love.current, reduced, render);
     const profile = hero.querySelector(".hero-profile");
     const name = hero.querySelector("[data-name-complete]");
     const nav = document.querySelector('nav[aria-label="Main"]');
@@ -161,6 +166,14 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
 
     function render() {
       if (!g) return;
+      if (final.render(place.current)) {
+        landed = false;
+        greeting.hide();
+        if (!bubble.hidden) closeBubble();
+        seat.hidden = half.hidden = mask.hidden = paws.hidden = flight.current.hidden = rest.hidden = true;
+        button.style.visibility = "";
+        return;
+      }
       const stage = sampleSections(g.route, scrollY, place.current, reduced);
       if (!bubble.hidden && stage?.name !== bubble.dataset.for) closeBubble();
       seat.style.scale = stage?.crouch ? "1 " + stage.crouch : "";
@@ -334,6 +347,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       dx = dy = 0;
       g.nav = nav.offsetHeight;
       g.route = measureJourney(g, experience, skills, track);
+      final.measure(g);
       progress.set(reduced ? 0 : Math.max(0, (scrollY - g.start) / g.length));
       render();
     }
@@ -392,6 +406,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
+      final.destroy();
       redraw.current = null;
       closeBubble();
       button.removeEventListener("click", supervise);
@@ -431,6 +446,9 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       </span>
       <span ref={relaxed} className="project-pose mochi-relaxed" aria-hidden="true" hidden><i ref={ledgeBlink} hidden /></span>
       <span ref={speech} role="status" className="mochi-supervise" hidden />
+      <span ref={closing} className="mochi-closing" aria-hidden="true" hidden />
+      <span ref={message} className="mochi-message" role="status" hidden />
+      <span ref={love} className="mochi-delivered" aria-hidden="true" hidden />
       <span ref={note} className="mochi-project-note" aria-hidden="true" hidden>look what she built! ♡</span>
     </>
   );

@@ -55,6 +55,7 @@ export default function ContactSection() {
       const data = await response.json();
       if (response.ok && data.success) {
         setFormStatus("success");
+        e.target.dispatchEvent(new Event("mochi:delivered"));
         e.target.reset();
       } else {
         setFormStatus("error");

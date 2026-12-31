@@ -58,13 +58,13 @@ export default function Mochi({ manualSleep }) {
   const reduced = useSyncExternalStore(subscribeMotion, () => reducedMotion.matches);
   const { inactive, paused } = useActivity();
   const [petting, setPetting] = useState(false);
-  const { projectPage, location, section, travel, facing, defaultPose } = useMochiMovement(root, { paused, reduced, manualSleep });
+  const { projectPage, location, section, facing, defaultPose } = useMochiMovement(root, { paused, reduced, manualSleep });
   const naturalSleep = (inactive && !perches[section]?.stayAwake) || defaultPose === "sleep";
   const sleeping = manualSleep || (!projectPage && naturalSleep);
   const resting = Object.keys(animations).find(name => animations[name].sections?.includes(section));
   const [completed, setCompleted] = useState(null);
   const rest = resting && completed !== section ? resting : "idle";
-  const pose = manualSleep ? "sleep" : travel || (sleeping ? "sleep" : petting ? "pet" : rest);
+  const pose = manualSleep ? "sleep" : (sleeping ? "sleep" : petting ? "pet" : rest);
 
   useEffect(() => { setCompleted(null); }, [section]);
   useEffect(() => {
@@ -82,11 +82,11 @@ export default function Mochi({ manualSleep }) {
   return (
     <div ref={root} className="mochi" data-pose={pose} data-paused={paused} data-manual={manualSleep}>
       <button type="button" className="mochi-pet" aria-label="Pet Mochi"
-        onClick={() => { if (!travel && root.current.dataset.stage !== "keyboard") setPetting(true); }}>
+        onClick={() => { if (!["keyboard", "art", "contact", "achievements", "flight", "corner"].includes(root.current.dataset.stage)) setPetting(true); }}>
         {projectPage ? (
           <ProjectPerch pathname={location.pathname} search={location.search}
             reduced={reduced} paused={paused} manualSleep={manualSleep} />
-        ) : ["hero", "projects", "experience", "skills"].includes(section) && !manualSleep ? (
+        ) : section && !manualSleep ? (
           <HeroSprite root={root} section={section} paused={paused} reduced={reduced} petting={petting} />
         ) : <MochiSprite pose={perches[section]?.sprites?.[pose] ?? pose} facing={facing} paused={paused} reduced={reduced} />}
       </button>

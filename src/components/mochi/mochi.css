@@ -97,7 +97,8 @@
   78% { opacity: .9; }
   96% { opacity: 0; transform: translateY(-13px); }
 }
-body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) .mochi {
+body:has(dialog[open], [aria-modal=true]) .mochi,
+body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
   display: none;
 }
 @media (width < 64rem) {
@@ -260,4 +261,52 @@ body:has(dialog[open], [aria-modal=true], input:focus, textarea:focus) .mochi {
   0% { opacity: 0; translate: 0 3px; }
   8%, 90% { opacity: 1; translate: 0 0; }
   100% { opacity: 0; }
+}
+
+.mochi-closing, .mochi-message, .mochi-delivered {
+  position: absolute;
+  pointer-events: none;
+}
+.mochi-closing {
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.mochi[data-stage=art] .mochi-closing,
+.mochi[data-stage=contact] .mochi-closing { pointer-events: auto; }
+.mochi .mochi-pet:disabled { cursor: default; }
+.mochi-message {
+  font: 11px/1.25 var(--font-mono);
+  white-space: nowrap;
+  color: var(--color-hero-bg);
+  background: var(--color-cream-bg);
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  padding: 4px 7px;
+  box-shadow: 0 2px 3px #3a141821;
+}
+.mochi-message::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  right: -4px;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 1px 0 0;
+  rotate: 45deg;
+}
+@media (prefers-color-scheme: dark) {
+  .mochi-message { background: var(--color-hero-bg); color: var(--color-cream-bg); border-color: var(--color-hero-rose); }
+}
+.mochi[data-stage=contact] .mochi-message { border-color: var(--color-hero-rose); }
+.mochi-delivered {
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 12px;
+  background: #f390aa;
+  clip-path: polygon(0 16%,14% 16%,14% 0,42% 0,42% 16%,58% 16%,58% 0,86% 0,86% 16%,100% 16%,100% 50%,86% 50%,86% 67%,71% 67%,71% 83%,58% 83%,58% 100%,42% 100%,42% 83%,29% 83%,29% 67%,14% 67%,14% 50%,0 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-message:not([hidden]) { animation: keyboard-note var(--duration) ease both; }
 }

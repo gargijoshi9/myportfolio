@@ -37,7 +37,7 @@ export const perches = {
     across: .79, x: 0, y: 1, stayAwake: true },
   experience: { selector: ".touch-pan-y", stayAwake: true, x: -22, y: 1, mobile: { x: -10 } },
   skills: { selector: ".skills-board", across: .82, sprites: { idle: "peek", pet: "peekPet" }, x: 0, y: 0, stayAwake: true },
-  achievements: { selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
-  art: { selector: ".scrapbook", x: -8, y: 0 },
-  contact: { selector: "footer", pose: "sleep", x: -16, y: 0, mobile: { x: -6, y: -3 } },
+  achievements: { stayAwake: true, selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
+  art: { stayAwake: true, selector: ".scrapbook", x: -8, y: 0 },
+  contact: { stayAwake: true, selector: "footer", x: -16, y: 0, mobile: { x: -6, y: -3 } },
 };

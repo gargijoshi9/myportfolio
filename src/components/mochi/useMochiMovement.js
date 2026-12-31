@@ -1,16 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { perches, timing } from "./mochiConfig";
+import { perches } from "./mochiConfig";
 import { placement } from "./placement";
-
-const followsScroll = id => ["hero", "projects", "experience", "skills"].includes(id);
 
 export function useMochiMovement(root, { paused, reduced, manualSleep }) {
   const location = useLocation();
   const projectPage = location.pathname === "/archive" || location.pathname.startsWith("/projects/");
   const locked = useRef(null);
   const [section, setSection] = useState("");
-  const [travel, setTravel] = useState(null);
 
   useLayoutEffect(() => {
     if (projectPage) return;
@@ -27,17 +24,11 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     if (paused) return;
 
     let current;
-    let destination;
     let bounds;
-    let timer;
-    let animation;
-    let pending = false;
-    let lastScroll = scrollY;
-    let lastTime = performance.now();
     const nav = document.querySelector('nav[aria-label="Main"]');
 
     function position() {
-      const point = followsScroll(current?.id) && !manualSleep
+      const point = !manualSleep
         ? { left: 0, top: 0 }
         : current && placement(current, node.offsetWidth);
       node.style.visibility = point ? "visible" : "hidden";
@@ -55,48 +46,6 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
       node.dataset.place = target.id;
       setSection(target.id);
       position();
-    }
-
-    function cancel() {
-      pending = false;
-      clearTimeout(timer);
-      animation?.cancel();
-      animation = null;
-      setTravel(null);
-    }
-
-    function move(target) {
-      pending = false;
-      const up = sections.indexOf(target) < sections.indexOf(current);
-      const direction = up ? -1 : 1;
-      const enter = () => {
-        attach(target);
-        setTravel("enter");
-        const ms = timing.enter + timing.land;
-        animation = node.animate([
-          { opacity: 0, translate: `0 ${-direction * 10}px` },
-          { opacity: 1, translate: "0 -5px", offset: .38 },
-          { opacity: 1, translate: "0 1px", offset: timing.enter / ms },
-          { opacity: 1, translate: "0 0" },
-        ], { duration: ms, easing: "ease-out" });
-        timer = setTimeout(() => setTravel(null), ms);
-      };
-      const rect = node.getBoundingClientRect();
-      if (rect.bottom < nav.offsetHeight || rect.top > innerHeight ||
-          Math.abs(sections.indexOf(current) - sections.indexOf(target)) > 1) {
-        enter();
-        return;
-      }
-      setTravel("exit");
-      animation = node.animate([
-        { opacity: 1, translate: "0 0" },
-        { opacity: 1, translate: "0 2px", offset: .45 },
-        { opacity: 0, translate: `0 ${direction * 10}px` },
-      ], { duration: timing.exit, fill: "forwards" });
-      timer = setTimeout(() => {
-        animation.cancel();
-        enter();
-      }, timing.exit);
     }
 
     // Cache document bounds on layout changes. Scroll only compares numbers.
@@ -119,29 +68,11 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
         else index = Math.max(1, index);
       }
       const target = sections.find(el => el.id === locked.current) ?? sections[Math.max(0, index)];
-      if (target === destination) return;
-      destination = target;
-      cancel();
-      if (target === current) return;
-      if (target.id === "hero" || (followsScroll(current?.id) && followsScroll(target.id)) ||
-          !current || manualSleep || reduced) attach(target);
-      else {
-        pending = true;
-        timer = setTimeout(() => move(target), timing.settle);
-      }
+      if (target !== current) attach(target);
     }
 
     function scroll() {
-      if (!bounds) return;
-      const now = performance.now();
-      const fast = Math.abs(scrollY - lastScroll) / Math.max(8, now - lastTime) > 1.6;
-      lastTime = now;
-      lastScroll = scrollY;
-      select();
-      if (fast && pending) {
-        clearTimeout(timer);
-        timer = setTimeout(() => move(destination), timing.settle);
-      }
+      if (bounds) select();
     }
 
     function measure() {
@@ -170,7 +101,6 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     document.fonts.addEventListener("loadingdone", measure);
     if (!manualSleep) window.addEventListener("scroll", scroll, { passive: true });
     return () => {
-      cancel();
       cancelAnimationFrame(firstFrame);
       resize.disconnect();
       window.removeEventListener("resize", measure);
@@ -180,5 +110,5 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     };
   }, [location, projectPage, paused, reduced, manualSleep, root]);
 
-  return { projectPage, location, section, travel, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
+  return { projectPage, location, section, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
 }
