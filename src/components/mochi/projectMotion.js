@@ -1,10 +1,11 @@
+import { visualSize } from "./mochiConfig";
 import { heroMotion, sample } from "./heroMotion";
 import { dimensions, inkRects, referenceHead } from "./projectPoses";
 
 export const projectMotion = {
   arrive: .995, takeoff: .10, touchdown: .96,
   arc: .37, turnAt: .72,
-  idleMin: 3000, idleMax: 7000,
+  idleMin: 4000, idleMax: 8000,
   greetingDelay: 500, greetingDuration: 3000,
 };
 
@@ -36,7 +37,7 @@ export function projectAnchor(track, size, heroSize) {
   const gap = top - last.bottom + descent;
   const overlap = viewport < 768 ? 4 : 7;
   const face = Math.min(head*1.45, Math.max(head, (gap+overlap)*292/256));
-  const pose = dimensions("peek", face, gap+overlap);
+  const pose = dimensions("peek", face*visualSize.projects, gap+overlap);
   const preferred = center + card.offsetWidth*(viewport < 768 ? .38 : .325);
   const x = Math.min(right-pose.width/2-8, preferred,
     Math.max(center+card.offsetWidth*.24, last.right-pose.width*.12));

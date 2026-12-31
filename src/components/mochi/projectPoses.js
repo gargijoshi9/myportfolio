@@ -1,14 +1,5 @@
-import peek from "../../assets/mochi/mochi-peek-top.png";
-import half from "../../assets/mochi/mochi-half-sit.png";
-import sit from "../../assets/mochi/mochi-sit-tail.png";
-
-// Source pixels, measured between outer cheeks and at the paw contact line.
-// The tail belongs below the shelf and does not contribute to seated height.
-export const poses = {
-  peek: { url: peek, width: 302, height: 302, head: 292, feet: 256 },
-  half: { url: half, width: 416, height: 329, head: 249, feet: 320 },
-  sit: { url: sit, width: 293, height: 545, head: 244, feet: 386 },
-};
+import { poses } from "./mochiConfig";
+export { poses };
 
 // Use the same responsive CSS size as Hero. On phones the 28px gap
 // and the profile's left inset limit the 366px corner sprite.

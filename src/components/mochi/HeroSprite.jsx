@@ -75,7 +75,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
   const place = useRef(section);
   const seated = useRef(null);
   const relaxed = useRef(null);
-  const ledgeBlink = useRef(null);
+
   const speech = useRef(null);
   preload(poses.half.url, { as: "image" });
   const sprite = useRef(null);
@@ -97,7 +97,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     const node = root.current;
     const image = sprite.current;
     const mask = image.parentElement;
-    const button = mask.parentElement;
+    const button = mask.closest("button");
     const paws = grip.current;
     const hero = document.getElementById("hero");
     if (!hero) return;
@@ -118,19 +118,16 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     }
     function supervise() {
       const stage = node.dataset.stage;
-      if (!bubble.hidden || (stage !== "experience" && stage !== "keyboard")) return;
-      const keyboard = stage === "keyboard";
+      if (!bubble.hidden || stage !== "keyboard") return;
+
       bubble.dataset.for = stage;
-      bubble.textContent = keyboard
-        ? keyboardMessages[Math.floor(Math.random()*keyboardMessages.length)]
-        : "she works. i supervise.";
+      bubble.textContent = keyboardMessages[Math.floor(Math.random()*keyboardMessages.length)];
       const box = node.getBoundingClientRect();
       bubble.hidden = false;
       const inset = parseFloat(getComputedStyle(bubble).getPropertyValue("--safe-left")) || 0;
-      const edge = keyboard ? half.getBoundingClientRect().left-box.left : 0;
+      const edge = half.getBoundingClientRect().left-box.left;
       const left = Math.max(inset+8-box.left, edge-bubble.offsetWidth-7);
-      const top = keyboard ? box.height-bubble.offsetHeight-2
-        : Math.max(nav.offsetHeight+4-box.top, box.height*.56-bubble.offsetHeight/2);
+      const top = box.height-bubble.offsetHeight-2;
       if (left+bubble.offsetWidth > edge || box.top+top < nav.offsetHeight || top+bubble.offsetHeight > box.height ||
           box.top+top+bubble.offsetHeight > innerHeight) return closeBubble();
       bubble.style.left = left+"px";
@@ -151,7 +148,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         glanceFrame = 0;
         glanceTimer = null;
         render();
-      }, 850);
+      }, frame === 2 ? 130 : 850);
     }
     let dx = 0, dy = 0;
     let landed = false;
@@ -176,7 +173,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       }
       const stage = sampleSections(g.route, scrollY, place.current, reduced);
       if (!bubble.hidden && stage?.name !== bubble.dataset.for) closeBubble();
-      seat.style.scale = stage?.crouch ? "1 " + stage.crouch : "";
+      seat.style.scale = stage?.crouch ?? "";
       seat.hidden = stage?.name !== "experience";
       half.hidden = !stage?.pose;
       if (stage) {
@@ -216,14 +213,12 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
           half.hidden = false;
           half.style.opacity = jump ? stage.settle : 1;
           if (painted !== landing.pose) {
-            // The ledge eyelids do not match the tilted keyboard artwork.
-            ledgeBlink.current.hidden = landing === g.route.keyboard;
             paintPose(half, landing.pose);
             half.style.left = (g.size-landing.pose.width)/2+"px";
             half.style.top = g.size-landing.pose.rise+"px";
             painted = landing.pose;
           }
-          half.style.scale = "1 " + (stage.squat ?? 1);
+          half.style.scale = stage.squat ?? "";
         } else if (!jump) {
           seat.style.opacity = 1;
         }
@@ -240,7 +235,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       landed = resting;
       const inView = g.card.y - scrollY <= innerHeight && g.card.y - scrollY - g.size >= g.nav;
       greeting.update(landed && inView);
-      const pose = sampleJourney(g, p, direction, walking, reveal.get(), look, reaction.current);
+      const pose = sampleJourney(g, p, direction, walking, reveal.get(), look, p === 0 && reaction.current);
       const x = Math.round(pose.x - g.size / 2);
       const y = Math.round(pose.y - g.size);
       node.style.transform = `translate3d(${x + (resting ? dx : 0)}px,${y + (resting ? dy : 0)}px,0)`;
@@ -252,7 +247,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         rest.style.top = g.card.y - y - g.card.pose.rise + "px";
       }
       mask.hidden = resting;
-      const frame = !reduced && resting && (reaction.current ? 3 : glanceFrame);
+      const frame = !reduced && resting && (!reaction.current && glanceFrame);
       expression.hidden = !frame;
       if (frame) {
         const [left, top, right, bottom] = clips.peek.frames[frame];
@@ -285,7 +280,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         drawGrip(image, paws, pose, g, x, y);
       }
       image.style.opacity = 1 - (pose.blend ?? 0);
-      image.classList.toggle("mochi-blink", !!pose.blink);
+
       image.classList.toggle("mochi-curious", !reduced && !!pose.curious);
       flight.current.hidden = !pose.blend;
       if (pose.blend) {
@@ -356,10 +351,10 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         if (landed) glanceAt(1 + Math.floor(Math.random()*3));
         else if (scrollY < 2 && !reaction.current && reveal.get() === 1) {
           const action = Math.random();
-          look = action < .55 ? -1 : action < .8 ? 2 : 0;
+          look = action < .8 ? 2 : 0;
           if (!look) tween = animate(reveal, [1, 1.045, 1], { duration: .95 });
           render();
-          restoreTimer = setTimeout(() => { look = 0; render(); }, look < 0 ? 150 : 850);
+          restoreTimer = setTimeout(() => { look = 0; render(); }, 850);
         }
         watch();
       }, landed ? projectMotion.idleMin + Math.random() * (projectMotion.idleMax - projectMotion.idleMin)
@@ -382,14 +377,16 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       tween?.stop();
       tween = null;
       look = 0;
-      reveal.set(1);
+      if (reveal.get() !== 1) reveal.set(1);
       const delta = scrollY - last;
       if (Math.abs(delta) >= 3) {
         direction = Math.sign(delta);
         last = scrollY;
       }
       walking = true;
-      progress.set(Math.max(0, (scrollY - g.start) / g.length));
+      const next = Math.max(0, (scrollY - g.start) / g.length);
+      if (next === progress.get()) render();
+      else progress.set(next);
       clearTimeout(stopTimer);
       stopTimer = setTimeout(() => { walking = false; render(); }, 130);
     }
@@ -404,7 +401,16 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       watch();
     }
     window.addEventListener("resize", measure);
-    window.addEventListener("scroll", scroll, { passive: true });
+    document.fonts.addEventListener("loadingdone", measure);
+    document.addEventListener("load", measure, true);
+    let frame;
+    function scheduleScroll() {
+      frame ??= requestAnimationFrame(() => {
+        frame = null;
+        scroll();
+      });
+    }
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
     return () => {
       final.destroy();
       redraw.current = null;
@@ -417,7 +423,10 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       greeting.hide();
       resize.disconnect();
       window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", scroll);
+      document.fonts.removeEventListener("loadingdone", measure);
+      document.removeEventListener("load", measure, true);
+      window.removeEventListener("scroll", scheduleScroll);
+      cancelAnimationFrame(frame);
       for (const timer of [idleTimer, restoreTimer, introTimer, stopTimer]) clearTimeout(timer);
       tween?.stop();
       progress.destroy();
@@ -439,12 +448,12 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       </span>
       <span ref={perch} className="project-pose featured-peek" hidden aria-hidden="true">
         <span ref={glance} className="featured-glance" hidden />
-        <span className="project-pet-target" />
+
       </span>
       <span ref={seated} className="mochi-seated" hidden>
         <MochiSprite pose={petting ? "pet" : "idle"} steady facing={1} reduced={reduced} paused={paused || section !== "experience"} />
       </span>
-      <span ref={relaxed} className="project-pose mochi-relaxed" aria-hidden="true" hidden><i ref={ledgeBlink} hidden /></span>
+      <span ref={relaxed} className="project-pose mochi-relaxed" aria-hidden="true" hidden></span>
       <span ref={speech} role="status" className="mochi-supervise" hidden />
       <span ref={closing} className="mochi-closing" aria-hidden="true" hidden />
       <span ref={message} className="mochi-message" role="status" hidden />

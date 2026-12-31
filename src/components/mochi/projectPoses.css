@@ -2,7 +2,7 @@
   position: absolute;
   display: block;
   image-rendering: pixelated;
-  pointer-events: auto;
+  pointer-events: none;
   transform-origin: center;
 }
 .project-pose[hidden] { display: none; }
@@ -33,49 +33,15 @@
   clip-path: inset(70% 0 0);
   transform-origin: 88% 70%;
 }
-.project-pose i {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-.project-pose i::before, .project-pose i::after {
-  content: "";
-  position: absolute;
-  width: 24%;
-  height: 21%;
-  left: 19%;
-  top: 44%;
-  border-radius: 50%;
-  background: linear-gradient(#342832 47%, #090609 48% 60%, #fff4ef 61%);
-}
-.project-pose i::after { left: 58%; }
-.project-pose[data-perch=half] i { width: 61%; height: 75%; rotate: 20deg; translate: -10% 4%; }
-.project-pose[data-perch=sit] i { width: 85%; height: 45%; rotate: 20deg; translate: -10% 4%; }
-.project-pose:is([data-perch=sit],[data-perch=half]) i::before { left: 16%; }
-.project-pose:is([data-perch=sit],[data-perch=half]) i::after { left: 50%; }
 @media (prefers-reduced-motion: no-preference) {
   .project-pose:is([data-perch=sit],[data-perch=half])::after { animation: project-tail 7s ease-in-out infinite; }
-  .project-pose i { animation: project-blink 5.7s steps(1) infinite; }
-  .mochi[data-pose=pet] .project-pose i { opacity: 1; animation: none; }
   .mochi[data-paused=true] .project-pose::after { animation-play-state: paused; }
 }
 @keyframes project-tail { 0%, 76%, 98%, 100% { rotate: 0deg; } 84% { rotate: 5deg; } 92% { rotate: -3deg; } }
-@keyframes project-blink { 0%, 57%, 100% { opacity: 0; } 54.8% { opacity: 1; } }
-.mochi-pet:has(.project-pose:not([hidden])) { pointer-events: none; translate: none !important; }
 .mochi:is([data-place=archive],[data-place=detail]) { --safe-right: env(safe-area-inset-right, 0px); }
-.mochi[data-place=projects] .project-pose { pointer-events: none; }
-.project-pet-target {
-  position: absolute;
-  inset: 0 0 52%;
-  pointer-events: auto;
-}
-
 .mochi:is([data-place=archive],[data-place=detail]) { --safe-bottom: env(safe-area-inset-bottom, 0px); }
-.mochi[data-journey=TRAVELLING] .project-pose,
-.mochi[data-journey=TRAVELLING] .mochi-pet { pointer-events: none; }
 .project-pose[data-perch=jump]::before,
-.project-pose[data-perch=jump]::after,
-.project-pose[data-perch=jump] i { display: none; }
+.project-pose[data-perch=jump]::after { display: none; }
 .mochi[data-journey=RESTING] .project-pose { transform-origin: bottom center; }
 .mochi[data-journey=RESTING]::before {
   content: "";

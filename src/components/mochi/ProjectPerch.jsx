@@ -90,7 +90,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
         setAsleep(false);
         schedule();
       }
-      if (lastState === "RESTING") {
+      if (!paused && lastState === "RESTING") {
         idle = setTimeout(() => {
           sleeping = true;
           setAsleep(true);
@@ -119,7 +119,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
       if (state !== lastState) {
         landing?.cancel();
         if (!reduced && !manualSleep && resting && lastState === "TRAVELLING") {
-          landing = sprite.animate([{ scale: "1.03 .95" }, { scale: "1 1" }], { duration: 150 });
+          landing = sprite.animate([{ scale: ".97" }, { scale: "1 1" }], { duration: 150 });
         }
         lastState = node.dataset.journey = state;
         activity();
@@ -138,7 +138,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
       const prepare = perched && !reduced && scrollY > 0 && start > 24
         ? Math.max(0, Math.min(1, 1 - (start-scrollY)/18)) : 0;
       sprite.style.transformOrigin = "center " + current.rise + "px";
-      sprite.style.scale = prepare ? "1 " + (1-.04*prepare) : "";
+      sprite.style.scale = prepare ? String(1-.04*prepare) : "";
       if (state === "TRAVELLING") {
         const phase = returning ? 1-progress : progress;
         const index = phase < .12 ? 0 : phase < .32 ? 1 : phase < .85 ? 2 : 3;
@@ -230,7 +230,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
       node.style.visibility = "hidden";
       node.style.transform = node.style.scale = "";
     };
-  }, [pathname, search, reduced, manualSleep]);
+  }, [pathname, search, reduced, manualSleep, paused]);
 
   return (
     <span ref={host} style={{ display: "contents" }}>

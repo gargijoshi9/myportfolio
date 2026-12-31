@@ -34,6 +34,9 @@ export function projectJourney(reduced) {
     if (!delta && progress === 0 && scroll > returnAt) target = 1;
     if (reduced) {
       progress = target = Number(scroll > (progress ? start : returnAt) && scroll > 0);
+    } else if (Math.abs(delta) >= 60) {
+      // A fling or history restore must not replay the intervening frames.
+      progress = target;
     } else {
       const settled = now-changed > 105;
       if (settled && target > 0 && target < 1) target = returning || scroll <= start ? 0 : 1;

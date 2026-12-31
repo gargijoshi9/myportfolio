@@ -34,13 +34,6 @@
   outline: 2px solid var(--color-hero-rose);
   outline-offset: 2px;
 }
-.mochi-pet {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: auto;
-}
 .mochi-sprite {
   /* Keep the entire sheet cell centered on the same ground line for every pose. */
   position: absolute;
@@ -57,19 +50,34 @@
   pointer-events: none;
 }
 
-.mochi[data-pose=sleep] .mochi-pet {
-  top: 32%;
-  height: 68%;
-}
-.mochi-heart, .mochi-zzz {
+.mochi-pet {
   position: absolute;
-  bottom: 118%;
-  left: calc(50% - 9px);
-  width: 18px;
-  pointer-events: none;
+  display: block;
+  left: var(--hit-x, 0px);
+  top: var(--hit-y, 0px);
+  width: var(--hit-w, 100%);
+  height: var(--hit-h, 100%);
+  pointer-events: auto;
 }
-.mochi[data-pose=sleep] .mochi-heart { bottom: 88%; width: 14px; }
+.mochi-canvas {
+  position: absolute;
+  left: calc(-1 * var(--hit-x, 0px));
+  top: calc(-1 * var(--hit-y, 0px));
+  width: var(--mochi-size);
+  height: var(--mochi-size);
+}
+.mochi-pet * { pointer-events: none; }
+.mochi-heart {
+  position: absolute;
+  left: var(--heart-x);
+  top: var(--heart-y);
+  width: var(--heart-size, 18px);
+  opacity: 0;
+  filter: drop-shadow(0 1px 1px #36171b80);
+}
 .mochi-zzz {
+  position: absolute;
+  pointer-events: none;
   bottom: 75%;
   left: 72%;
   color: #b65372;
@@ -78,27 +86,15 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mochi-heart { animation: mochi-love ease-out both; }
   .mochi-zzz { animation: mochi-doze 9s ease-out infinite; }
-  .mochi[data-pose=pet] .mochi-pet { animation: mochi-purr 140ms steps(1) 6; }
-  .mochi[data-pose=idle] .mochi-pet { transition: translate 140ms ease; }
-  @media (hover: hover) {
-    .mochi[data-pose=idle] .mochi-pet:hover { translate: 0 -2px; }
-  }
   .mochi[data-paused=true] * { animation-play-state: paused; }
-}
-@keyframes mochi-purr { 50% { transform: translateY(-1px); } }
-@keyframes mochi-love {
-  35% { opacity: 1; }
-  to { transform: translateY(-24px); opacity: 0; }
 }
 @keyframes mochi-doze {
   70% { opacity: 0; transform: translateY(0); }
   78% { opacity: .9; }
   96% { opacity: 0; transform: translateY(-13px); }
 }
-body:has(dialog[open], [aria-modal=true]) .mochi,
-body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
+body:has(dialog[open], [aria-modal=true]) .mochi {
   display: none;
 }
 @media (width < 64rem) {
@@ -107,12 +103,7 @@ body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
 
 .mochi[data-place=skills] .mochi-zzz { display: none; }
 .mochi-seated { position: absolute; inset: 0; }
-.mochi[data-stage=experience] .mochi-seated { pointer-events: auto; }
-.mochi[data-stage] .mochi-pet:hover { translate: none; }
-.mochi[data-stage=experience][data-pose=pet] .mochi-pet { animation: none; }
 .mochi[data-stage] .mochi-relaxed { transform-origin: bottom center; }
-.mochi[data-stage]:not([data-stage=keyboard]) .mochi-relaxed,
-.mochi[data-stage=jump] .hero-mochi-sprite { pointer-events: none; }
 .mochi-supervise {
   --safe-left: env(safe-area-inset-left, 0px);
   position: absolute;
@@ -150,11 +141,6 @@ body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
   image-rendering: pixelated;
   pointer-events: none;
 }
-.mochi[data-place=hero][data-manual=false] .mochi-pet:hover { translate: none; }
-
-/* Limit the interactive region to the visible frame, excluding transparent padding. */
-.mochi-pet:has(.hero-mochi-sprite) { pointer-events: none; }
-.mochi-pet .hero-mochi-sprite { pointer-events: auto; }
 .mochi[data-place=projects] .mochi-zzz { display: none; }
 .mochi-project-note {
   position: absolute;
@@ -193,23 +179,8 @@ body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
   position: absolute;
   background-repeat: no-repeat;
   image-rendering: pixelated;
-  pointer-events: auto;
+  pointer-events: none;
 }
-
-/* Eyelids follow the illustrated face, independently of the fixed paws. */
-.hero-mochi-sprite.mochi-blink::before,
-.hero-mochi-sprite.mochi-blink::after {
-  content: "";
-  position: absolute;
-  width: 19%;
-  height: 16%;
-  left: 28%;
-  top: 45%;
-  rotate: -27deg;
-  border-radius: 50%;
-  background: linear-gradient(#352932 48%, #090609 49% 61%, #fff0ef 62%);
-}
-.hero-mochi-sprite.mochi-blink::after { left: 55%; top: 31%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-mochi-sprite.mochi-curious {
@@ -271,9 +242,6 @@ body:has(input:focus, textarea:focus) .mochi:not([data-stage=contact]) {
   image-rendering: pixelated;
   background-repeat: no-repeat;
 }
-.mochi[data-stage=art] .mochi-closing,
-.mochi[data-stage=contact] .mochi-closing { pointer-events: auto; }
-.mochi .mochi-pet:disabled { cursor: default; }
 .mochi-message {
   font: 11px/1.25 var(--font-mono);
   white-space: nowrap;

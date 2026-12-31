@@ -1,31 +1,10 @@
+export { clips } from "./mochiConfig";
+
 export const heroMotion = {
   tilt: -4, navGap: 10,
   wait: 400, reveal: 620, jumpHeight: .21,
   landing: .59, run: 1.1, stride: 1.3,
   emerge: 0, jump: .2, walk: .48, stop: .66,
-};
-
-// Inclusive alpha bounds in source pixels, plus a common scale per sheet.
-// In particular, the raised airborne frame ends 38px above its neighbors.
-export const clips = {
-  peek: { sheet: "personality", unit: 218, frames: [
-    [80,61,255,263], [389,65,562,262], [696,63,868,262], [998,52,1180,262],
-  ] },
-  // The corner illustration already tilts left by about 28 degrees.
-  corner: { sheet: "corner", unit: 366, frames: [[0,0,365,377]] },
-  grip: { sheet: "corner", unit: 366, frames: [
-    [273,182,365,262], [97,285,184,375],
-  ] },
-  inspect: { sheet: "movement", unit: 204, frames: [
-    [83,67,254,271], [391,68,561,271], [700,70,869,271], [998,51,1178,271],
-  ] },
-  leap: { sheet: "movement", unit: 204, frames: [
-    [42,1044,275,1198], [356,1004,573,1198], [666,990,899,1160], [978,1031,1212,1198],
-  ] },
-  walk: { sheet: "base", unit: 62, frames: [
-    [12,126,82,191], [108,126,178,191], [202,127,276,191], [299,127,371,191],
-  ] },
-  sit: { sheet: "base", unit: 62, frames: [[17,24,78,95], [209,24,269,95]] },
 };
 
 const clamp = t => Math.max(0, Math.min(1, t));
@@ -91,7 +70,7 @@ export function sample(g, progress, direction, walking, reveal, look, pet) {
     return {
       x: mix(peekX, start, emerge),
       y: Math.max(clearance, mix(peekY, from, release)),
-      clip: "corner", frame: 0, blink: look === -1, curious: !out && (pet || look === 2),
+      clip: "corner", frame: 0, curious: !out && (pet || look === 2),
       scale, angle, mask: "corner", release,
       grip: clamp(reveal * 5 - 4), blend: clamp((out - .72) / .28),
     };

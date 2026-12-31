@@ -1,3 +1,4 @@
+import { visualSize } from "./mochiConfig";
 import { placement } from "./placement";
 import { dimensions, inkRects, referenceHead } from "./projectPoses";
 
@@ -23,7 +24,7 @@ function keyboardAnchor(skills, size) {
     }
     if (!best || width > best.width || (width === best.width && Math.abs(x-preferred) < Math.abs(best.x-preferred))) best = { x, width };
   }
-  return { x: best.x, y: board.top+scrollY, pose: dimensions("half", best.width*249/416) };
+  return { x: best.x, y: board.top+scrollY, pose: dimensions("half", best.width*249/416*visualSize.skills) };
 }
 
 export function measureJourney(g, experience, skills, track) {
@@ -130,7 +131,7 @@ function keyboardJump({ second, seat, keyboard }, scroll) {
   const detour = approachX !== keyboard.x;
   const settle = smooth(clamp(1-(keyboard.y-y)/Math.min(detour ? 6 : 52, keyboard.y-turn)));
   return {
-    name: "jump", from: seat, to: keyboard, frame: 2, facing: -1,
+    name: "jump", from: seat, to: keyboard, frame: u < .08 ? 0 : u < .20 ? 1 : u < .88 ? 2 : 3, facing: -1,
     x: mix(mix(seat.x, side, push), mix(approachX, keyboard.x, belowHint), inward), y,
     flight: mix(mix(size, flight, push), keyboard.pose.width, detour ? settle : inward),
     release: smooth(clamp(u*24)), settle,

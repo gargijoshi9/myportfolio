@@ -1,3 +1,4 @@
+import { visualSize } from "./mochiConfig";
 import { inkRects } from "./projectPoses";
 
 const clamp = t => Math.max(0, Math.min(1, t));
@@ -31,10 +32,13 @@ function artSeat(section, size) {
   const surface = box.top+box.height/2-reveal.m42 - print.offsetHeight*Math.hypot(matrix.a,matrix.b)/(2*Math.cos(angle))
     + (x-box.left-box.width/2)*Math.tan(angle);
   const lines = [...section.querySelectorAll("header h2, header p")].flatMap(inkRects);
-  let width = Math.min(size*1.36, span*.60);
+  let width = Math.min(size*visualSize.art, span*.88, (innerWidth-x-3)*2);
   for (const line of lines) {
-    const beside = 2*(x-line.right-3);
-    width = Math.min(width, Math.max(beside, (surface-line.bottom-3)*302/258));
+    // Only the ears and head occupy the top of the painter crop.
+    const gap = surface-line.bottom-3;
+    const side = x-line.right-3;
+    width = Math.min(width, Math.max(side/.33, gap*302/258),
+      Math.max(side*2, gap*302/162));
   }
   return { name: "art", x, y: surface+scrollY, width: Math.max(26,width) };
 }
@@ -46,7 +50,7 @@ function workstation(contact, size, ceiling) {
   const x = info.right - (desktop ? size*.74 : size*.54);
   let y = info.top;
   const copy = [...contact.querySelectorAll("header h2, header p")].flatMap(inkRects);
-  let width = desktop ? size*1.17 : Math.min(68, size*.99);
+  let width = desktop ? size*visualSize.contact : Math.min(68, size*visualSize.contact);
   // Pick a label row that stays visible even at the end of the page.
   if (!desktop) {
     for (const field of form.querySelectorAll('[name="name"],[name="email"],textarea')) {
@@ -108,9 +112,12 @@ function hop(leg, scroll) {
   const a = long && t > land ? floor : from.y;
   const b = long && t < take ? floor : to.y;
   // Clear the source before descending, then approach over the landing edge.
-  const progress = smooth(clamp((u-.22)/.45));
+  const progress = smooth(clamp((u-.14)/.56));
   const arc = Math.min(30,from.width*.4)*4*u*(1-u)*(1-inward);
-  const lift = from.pose && t < take ? 0 : arc;
+  // Stay below the hint until the entire sprite clears its right edge.
+  const lift = from.hint && t < take
+    ? arc*smooth(clamp((x-width/2-from.hint.right)/12))
+    : arc;
   const y = Math.max(scroll+nav+width*.9+2, Math.min(floor,mix(a,b,progress)-lift));
   return { name: "flight", x, y, width, direction: t < take ? 1 : -1,
     frame: u < .12 ? 0 : u < .31 ? 1 : u < .86 ? 2 : 3 };

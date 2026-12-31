@@ -1,16 +1,6 @@
-import { sheets } from "./mochiConfig";
+import { frames, sheets, visualSize } from "./mochiConfig";
 import { closingPath, sampleClosing } from "./closingJourney";
 
-// [sheet, source size, view width, view height, baseline, [centre x, baseline y][]].
-// Every frame of a pose uses the same window. The painter's lowest stroke
-// extends below the feet, and the third leap has a raised baseline.
-const frames = {
-  sit: ["base",384,66,74,74,[[48,96],[144,96],[240,96],[336,96]]],
-  art: ["personality",1254,302,276,258,[[156,1224],[469,1224],[783,1224],[1096,1224]]],
-  contact: ["personality",1254,248,236,234,[[157,572],[470,572],[784,572],[1097,572]]],
-  wave: ["personality",1254,276,250,246,[[154,895],[467,895],[781,895],[1094,895]]],
-  flight: ["movement",1254,250,220,214,[[159,1199],[465,1199],[782,1161],[1096,1199]]],
-};
 const messages = {
   art: ["i helped with this one.", "where's my portrait?", "trust the process.",
     "that paint was expensive.", "just one more stroke."],
@@ -23,7 +13,7 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
   const art = document.getElementById("art");
   const contact = document.getElementById("contact");
   const form = contact.querySelector("form");
-  const button = sprite.parentElement;
+  const button = sprite.closest("button");
   const visual = window.visualViewport;
   const abort = new AbortController();
   const listen = (el, event, handler) => el?.addEventListener(event,handler,{signal:abort.signal});
@@ -33,7 +23,7 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
   function paint(pose, frame = 0) {
     const [sheet, source, w, h, feet, coords] = frames[pose];
     const [cx,cy] = coords[frame];
-    const factor = anchor.width / (pose === "sit" ? 62 : pose === "wave" ? 248 : w);
+    const factor = anchor.width / (pose === "sit" ? visualSize.seatedPixels : pose === "wave" ? (current === "achievements" ? 208 : 248) : w);
     const key = [pose,frame,factor,size,anchor.direction].join("/");
     if (key === lastPaint) return;
     lastPaint = key;
@@ -82,7 +72,7 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
     paint(pose,anchor.frame);
     if (reduced || !["contact","achievements"].includes(current)) return;
     timer = setTimeout(() => {
-      if (pose === "sit") sequence("blink",pose,[1,2,3],60);
+      if (pose === "sit") sequence("blink",pose,[1,2,2,3],60);
       else sequence("blink",pose,[2],130);
     },4000+Math.random()*4000);
   }
@@ -102,7 +92,15 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
   }
 
   function click() {
-    if (blocked || !messages[current] || action === "success") return;
+    if (blocked || action === "success") return;
+    if (current === "achievements") {
+      if (!reduced && action !== "waving") sequence("waving","wave",[1,0,2,3],135);
+      return;
+    }
+    if (!messages[current]) return;
+    if (current === "contact" && !reduced && action !== "typing") {
+      sequence("tap","contact",[1,3,1,3],165);
+    }
     if (current === "art") {
       if (action === "painting") return;
       if (!reduced) sequence("painting","art",[0,1,2,3,1,0],155);
@@ -137,7 +135,6 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
       hideNote();
       current = point?.name;
       sprite.hidden = !point;
-      button.disabled = !!point && !messages[current];
     }
     if (!point) return false;
     // Mobile browser toolbars can scroll the first field out of view.
@@ -194,7 +191,6 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
     } else {
       current = undefined;
       sprite.hidden = true;
-      button.disabled = false;
       update();
     }
   });
@@ -221,7 +217,6 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
     resize.disconnect();
     dialog.disconnect();
     transforms.disconnect();
-    button.disabled = false;
     sprite.hidden = true;
   }};
 }
