@@ -38,7 +38,7 @@ export function ProjectLinks({ project, details }) {
       {links.map(([url, label, Icon]) => (
         <a key={label} href={url} target="_blank" rel="noopener noreferrer"
           aria-label={`${label} for ${project.title}`}
-          className="inline-flex items-center min-h-10 gap-2 text-accent font-mono text-xs font-bold hover:underline underline-offset-4">
+          className="inline-flex items-center min-h-10 max-[65rem]:min-h-11 gap-2 text-accent font-mono text-xs font-bold hover:underline underline-offset-4">
           <Icon size={15} />{label}
         </a>
       ))}
@@ -57,7 +57,7 @@ export default function ProjectCard({ project, carousel = false }) {
     <motion.article initial={carousel || reduced ? false : { y: 8 }} whileInView={{ y: 0 }}
       viewport={{ once: true }} transition={{ duration: 0.25 }}
       className={`panel flex flex-col gap-3 wrap-anywhere ${carousel
-        ? "h-full rounded-[18px] p-4 sm:p-6"
+        ? "h-full rounded-[18px] p-4 sm:p-6 max-md:gap-2"
         : "p-4 lg:p-5"}`}>
       <header>
         <h3 className="font-heading font-bold text-2xl tracking-tight">{project.title}</h3>
@@ -68,9 +68,9 @@ export default function ProjectCard({ project, carousel = false }) {
       <Badge project={project} />
       <div className="mt-auto">
         <ul className="flex flex-wrap gap-1 mb-1">
-          {stack.map(tag => <li key={tag} className="tag px-2 text-[11px]">{tag}</li>)}
+          {stack.map(tag => <li key={tag} className="tag px-2 text-[11px] max-[65rem]:text-xs">{tag}</li>)}
           {remaining > 0 && <li>
-            <Link className="tag inline-block font-bold hover:underline" to={path + "#stack"} state={state}
+            <Link className="tag inline-block more-tags font-bold hover:underline" to={path + "#stack"} state={state}
               aria-label={`View ${remaining} more technologies for ${project.title}`}>+{remaining}</Link>
           </li>}
         </ul>

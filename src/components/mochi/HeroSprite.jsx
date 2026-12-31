@@ -8,7 +8,7 @@ import { geometry, heroMotion as config } from "./heroMotion";
 import { closingSprite } from "./closingSprite";
 import MochiSprite from "./MochiSprite";
 import { measureJourney, sampleSections } from "./sectionJourney";
-import { paintPose, poses } from "./projectPoses";
+import { paintPose } from "./projectPoses";
 import { projectAnchor, projectGreeting, projectMotion, sampleJourney } from "./projectMotion";
 
 const keyboardMessages = [
@@ -70,21 +70,18 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
   const love = useRef(null);
   const perch = useRef(null);
   const glance = useRef(null);
-  preload(poses.peek.url, { as: "image" });
   const note = useRef(null);
   const place = useRef(section);
   const seated = useRef(null);
   const relaxed = useRef(null);
 
   const speech = useRef(null);
-  preload(poses.half.url, { as: "image" });
   const sprite = useRef(null);
   const flight = useRef(null);
-  preload(corner, { as: "image" });
+  if (section === "hero") preload(corner, { as: "image" });
   const grip = useRef(null);
   const reaction = useRef(false);
   const redraw = useRef(null);
-  for (const sheet of Object.values(sheets)) preload(sheet.url, { as: "image" });
 
   useLayoutEffect(() => {
     place.current = section;

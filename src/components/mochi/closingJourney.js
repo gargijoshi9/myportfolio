@@ -81,7 +81,7 @@ export function closingPath({ awards, art, contact, keyboard, nav, size }) {
     const arrival = section === contact ? Math.min(top(section)-nav-80, to.y-height*.63) : top(section)-nav-80;
     const end = Math.max(start+1,Math.min(maxScroll-32, Math.max(arrival, to.y-height+42)));
     const room = width-rect(section.firstElementChild).right;
-    const lane = Math.min(size, Math.max(15,room-6));
+    const lane = Math.min(size, Math.max(width < 768 ? 20 : 15,room-6));
     const side = Math.min(width-lane/2-2, width-room+lane/2+4);
     return { from, to, start, end, side, lane, height, nav };
   });

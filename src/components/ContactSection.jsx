@@ -32,6 +32,29 @@ export default function ContactSection() {
     }
   }
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    let frame;
+    function revealField() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (innerWidth > 1024 || viewport.scale !== 1 || !field?.matches("#contact input, #contact textarea")) return;
+        const rect = field.getBoundingClientRect();
+        const bottom = viewport.offsetTop + viewport.height - 12;
+        if (rect.bottom > bottom) {
+          window.scrollBy({ top: rect.bottom - bottom, behavior: "instant" });
+        }
+      });
+    }
+    viewport.addEventListener("resize", revealField);
+    return () => {
+      viewport.removeEventListener("resize", revealField);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
@@ -109,9 +132,9 @@ export default function ContactSection() {
             <div>
               <div className="flex items-center gap-3 text-hero-rose"><Mail size={20} /> Email</div>
               <div className="flex items-center justify-between gap-2 mt-2">
-                <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text">{email}</a>
+                <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text max-[65rem]:flex max-[65rem]:items-center max-[65rem]:min-h-11">{email}</a>
                 <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"
-                  className="p-3 rounded-full bg-white/5 hover:bg-white/15 cursor-pointer text-hero-rose">
+                  className="p-3 max-[65rem]:size-11 max-[65rem]:shrink-0 rounded-full bg-white/5 hover:bg-white/15 cursor-pointer text-hero-rose">
                   {copyStatus === "Email copied." ? <Check size={18} /> : <Copy size={18} />}
                 </button>
               </div>

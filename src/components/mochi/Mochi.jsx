@@ -5,6 +5,7 @@ import HeroSprite from "./HeroSprite";
 import MochiSprite from "./MochiSprite";
 import { useMochiMovement } from "./useMochiMovement";
 import { useMochiTarget } from "./useMochiTarget";
+import { useSpriteCache } from "./useSpriteCache";
 import "./projectPoses.css";
 import "./mochi.css";
 
@@ -23,6 +24,7 @@ export default function Mochi({ manualSleep, projectPage }) {
   const root = useRef(null);
   const reduced = useSyncExternalStore(subscribeMotion, () => reducedMotion.matches);
   useMochiTarget(root, reduced);
+  useSpriteCache(projectPage);
   const paused = useSyncExternalStore(subscribeVisibility, () => document.hidden);
   const [petting, setPetting] = useState(false);
   const { location, section } = useMochiMovement(root, { paused, reduced, manualSleep, projectPage });

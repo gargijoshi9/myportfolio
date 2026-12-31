@@ -1,12 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-import { preload } from "react-dom";
 import { animations, sheets } from "./mochiConfig";
 
 export default function MochiSprite({ pose, paused, reduced }) {
   const sprite = useRef(null);
   const animation = animations[pose] ?? animations.idle;
   const sheet = sheets[animation.sheet];
-  preload(sheet.url, { as: "image" });
 
   useLayoutEffect(() => {
     const element = sprite.current;

@@ -45,8 +45,19 @@ export default function Navbar({ activeSection, manualSleep, onToggleSleep }) {
     function dismiss(event) {
       if (!nav.current.contains(event.target)) setIsOpen(false);
     }
+    const wide = matchMedia("(min-width: 64rem)");
+    const orientation = matchMedia("(orientation: landscape)");
+    const close = () => setIsOpen(false);
     document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    wide.addEventListener("change", close);
+    orientation.addEventListener("change", close);
+    window.addEventListener("hashchange", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      wide.removeEventListener("change", close);
+      orientation.removeEventListener("change", close);
+      window.removeEventListener("hashchange", close);
+    };
   }, [isOpen]);
 
   return (

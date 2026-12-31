@@ -127,7 +127,20 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
   }
   function render(place) {
     if (!path || blocked) return false;
-    const point = sampleClosing(path,scrollY,place,reduced);
+    let point = sampleClosing(path,scrollY,place,reduced);
+    // On short screens a visitor may start typing before the laptop
+    // perch has entered the viewport.
+    const field = document.activeElement;
+    if (innerWidth < 1024 && form.contains(field) && field.matches("input,textarea")) {
+      const box = field.getBoundingClientRect();
+      const top = Math.max(nav, visual?.offsetTop ?? 0);
+      const bottom = (visual?.height ?? innerHeight) + (visual?.offsetTop ?? 0);
+      if (box.bottom > top && box.top < bottom) {
+        const desk = path.anchors.at(-1);
+        point = desk.y-scrollY-desk.width >= top && desk.y-scrollY <= bottom
+          ? desk : { ...desk, width: 39, y: box.top+scrollY-2 };
+      }
+    }
     if (!point && !current) return false;
     const changed = current !== point?.name;
     if (changed) {
@@ -137,18 +150,9 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
       sprite.hidden = !point;
     }
     if (!point) return false;
-    // Mobile browser toolbars can scroll the first field out of view.
-    // Use the focused field's existing label row as a fallback shelf.
-    if (current === "contact" && innerWidth < 1024 && form.contains(document.activeElement)) {
-      const field = document.activeElement;
-      const ceiling = Math.max(nav, visual?.offsetTop ?? 0);
-      if (field.matches("input,textarea") && (point.y-scrollY-point.width < ceiling || point.y-scrollY > (visual?.height ?? innerHeight)+(visual?.offsetTop ?? 0))) {
-        const box = field.getBoundingClientRect();
-        anchor = { ...point, width: Math.min(40,point.width), y: box.top+scrollY-2 };
-      } else anchor = point;
-    } else anchor = point;
+    anchor = point;
     // On short landscape screens the form can scroll entirely past the navbar.
-    if (current === "contact" && anchor.y-scrollY < nav+anchor.width && innerHeight < 500) {
+    if (current === "contact" && anchor.y-scrollY < nav+anchor.width && innerHeight < 500 && !form.contains(field)) {
       anchor = { ...point, width: 38, y: contact.querySelector("footer").getBoundingClientRect().top+scrollY-2 };
     }
     node.dataset.stage = current;

@@ -7,7 +7,7 @@ function SkillKey({ skill, selected, onSelect, register }) {
   const Icon = skill.icon;
   return (
     <button ref={register} type="button" className="cap technology" aria-pressed={selected}
-      aria-label={skill.displayName === skill.name ? skill.name : `${skill.displayName} — ${skill.name}`} onClick={() => onSelect(skill)}>
+      aria-label={skill.displayName === skill.name ? skill.name : `${skill.displayName} — ${skill.name}`} onClick={() => onSelect(skill, true)}>
       {Icon ? <Icon aria-hidden="true" color={skill.color} /> :
         <img alt="" draggable="false" src={import.meta.env.BASE_URL + "skills/" + skill.logo} />}
       <span>{skill.displayName}</span>
@@ -15,7 +15,7 @@ function SkillKey({ skill, selected, onSelect, register }) {
   );
 }
 
-export default function SkillsKeyboard({ selected, onSelect }) {
+export default function SkillsKeyboard({ selected, onSelect, children }) {
   const buttons = useRef(new Map());
   const reduced = useReducedMotion();
   const index = keys.indexOf(selected);
@@ -56,7 +56,7 @@ export default function SkillsKeyboard({ selected, onSelect }) {
       </div>
       {keyboardRows.map(({ category, keys: row }, i) => (
         <div className="board-row" key={category} role="group" aria-label={category}>
-          <button className="cap modifier" type="button" onClick={() => onSelect(row[0])}>
+          <button className="cap modifier" type="button" onClick={() => onSelect(row[0], true)}>
             <span aria-hidden="true">{String(i + 1).padStart(2, "0")} <ArrowDownRight size={14} /></span>
             {category}
           </button>
@@ -67,6 +67,7 @@ export default function SkillsKeyboard({ selected, onSelect }) {
                 else buttons.current.delete(skill);
               }} />
           ))}
+          {row.includes(selected) && children}
         </div>
       ))}
       <div className="board-row controls">

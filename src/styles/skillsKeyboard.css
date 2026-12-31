@@ -226,3 +226,22 @@ body:has(.mochi[data-manual=false]) .board-brand div span:last-child::before {
 @keyframes cat-light {
   to { background: #ffb5c8; box-shadow: 0 0 7px #de6488; }
 }
+
+@media (width <= 64rem) {
+  #skills .skill-link { min-height: 44px; font-size: 12px; }
+  .skills-board .technology span { max-width: 100%; overflow-wrap: anywhere; }
+}
+@media (width < 48rem) {
+  .skills-board .technology { font-size: clamp(10px, 2.8vw, 12px); }
+  .skills-board .technology span { text-align: center; text-wrap: balance; }
+  .skill-readout {
+    grid-column: 1 / -1;
+    background: var(--color-cream-bg);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--font-sans);
+    scroll-margin-block: 10px;
+  }
+  .skill-readout > div { gap: 6px; }
+  .board-brand, .board-brand div, .skill-legend { font-size: 10px; }
+}

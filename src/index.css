@@ -132,3 +132,27 @@ body {
       focus-visible:outline-accent;
   }
 }
+
+@media (width < 64rem) {
+  :root {
+    --spacing-page: max(1rem, 4vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  html:has([aria-controls="navigation"][aria-expanded="true"]) { overflow: hidden; }
+  #navigation {
+    overscroll-behavior: contain;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+  #contact { padding-bottom: max(1.75rem, env(safe-area-inset-bottom)); }
+  #contact :is(input, textarea) { scroll-margin-block: 16px; }
+}
+
+@media (width <= 64rem) {
+  .more-tags { position: relative; min-width: 44px; text-align: center; }
+  .more-tags::after { content: ""; position: absolute; inset: -9px 0; }
+  main a.section-label { display: inline-flex; align-items: center; min-height: 44px; }
+  .project-page nav a { min-height: 44px; }
+}
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  #navigation { transition: opacity 150ms ease, translate 150ms ease; }
+  @starting-style { #navigation { opacity: 0; translate: 0 -5px; } }
+}

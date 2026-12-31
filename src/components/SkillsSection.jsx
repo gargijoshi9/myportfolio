@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -8,7 +8,17 @@ import { keys } from "../data/skillsKeyboard";
 import SkillsKeyboard from "./SkillsKeyboard";
 import "../styles/skillsKeyboard.css";
 
-function SkillDetails({ skill }) {
+const compact = matchMedia("(max-width: 47.999rem)");
+function subscribeCompact(update) {
+  compact.addEventListener("change", update);
+  return () => compact.removeEventListener("change", update);
+}
+
+function SkillDetails({ skill, inline }) {
+  const panel = useRef(null);
+  useLayoutEffect(() => {
+    if (inline) panel.current.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [skill, inline]);
   const reduced = useReducedMotion();
   const links = [
     ...skill.relatedProjects.map(slug => projects.find(p => p.slug === slug)),
@@ -22,7 +32,7 @@ function SkillDetails({ skill }) {
   }
 
   return (
-    <div aria-live="polite" aria-atomic="true" className="mt-11 min-h-48 sm:min-h-36 lg:min-h-24">
+    <div ref={panel} aria-live="polite" aria-atomic="true" className={inline ? "skill-readout" : "mt-11 min-h-48 sm:min-h-36 lg:min-h-24"}>
       <motion.div key={skill.id} initial={reduced ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.17 }}
         className="grid gap-3 lg:grid-cols-[auto_1fr_44%] lg:gap-6">
@@ -51,6 +61,13 @@ function SkillDetails({ skill }) {
 
 export default function SkillsSection() {
   const [selected, setSelected] = useState(keys[0]);
+  const [showInline, setShowInline] = useState(false);
+  const mobile = useSyncExternalStore(subscribeCompact, () => compact.matches);
+  const inline = mobile && showInline;
+  function select(skill, fromKey = false) {
+    setSelected(skill);
+    setShowInline(mobile && fromKey);
+  }
   return (
     <section id="skills" data-mochi-anchor="skills" aria-label="Technical Skills" className="section-shell relative max-[94rem]:z-41 bg-cream-bg">
       <div className="max-w-6xl mx-auto">
@@ -64,8 +81,10 @@ export default function SkillsSection() {
           </div>
         </header>
         <div className="relative max-w-[1000px] mx-auto mt-6 md:mt-8">
-          <SkillsKeyboard selected={selected} onSelect={setSelected} />
-          <SkillDetails skill={selected} />
+          <SkillsKeyboard selected={selected} onSelect={select}>
+            {inline && <SkillDetails skill={selected} inline />}
+          </SkillsKeyboard>
+          {!inline && <SkillDetails skill={selected} />}
           <ul className="skill-legend">
             <li>Category</li><li>Selected skill</li><li>Technology</li>
           </ul>

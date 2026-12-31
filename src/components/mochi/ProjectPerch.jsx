@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { preload } from "react-dom";
-import { dimensions, inkRects, paintPose, poses, referenceHead } from "./projectPoses";
+import { dimensions, inkRects, paintPose, referenceHead } from "./projectPoses";
 import { projectJourney, jumpPoint } from "./projectJourney";
 import { clips, sheets } from "./mochiConfig";
 import MochiSprite from "./MochiSprite";
@@ -59,9 +58,6 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
   const host = useRef(null);
   const main = useRef(null);
   const [asleep, setAsleep] = useState(false);
-  preload(sheets.movement.url, { as: "image" });
-  preload(sheets.base.url, { as: "image" });
-  for (const pose of Object.values(poses)) preload(pose.url, { as: "image" });
 
   useLayoutEffect(() => {
     // A direct load mounts the child layout effect before the parent ref.
@@ -183,7 +179,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
       const compact = margin < 78;
       const inset = compact ? 1 : Math.min(24, margin*.14);
       const rest = compact
-        ? dimensions("peek", Math.min(head, Math.max(14, (margin-2)*.96)))
+        ? dimensions("peek", Math.min(head, Math.max(innerWidth < 768 ? 22 : 14, (margin-2)*.96)))
         : dimensions("half", Math.min(head, (margin-inset-2)*249/416));
       floor = {
         pose: rest, x: right - inset - rest.width/2,

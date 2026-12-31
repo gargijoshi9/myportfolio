@@ -186,7 +186,7 @@ export default function ProjectCarousel() {
         }
       }}>
       <div ref={track} tabIndex={0} role="group" aria-label="Featured projects"
-        className="project-track grid justify-center [--peek-gap:4px] md:[--peek-gap:14px] lg:[--peek-gap:20px] pt-[calc(0.75rem+var(--peek-gap))] pb-9 select-none cursor-grab active:cursor-grabbing"
+        className="project-track grid justify-center [--peek-gap:4px] md:[--peek-gap:14px] lg:[--peek-gap:20px] pt-[calc(0.75rem+var(--peek-gap))] pb-9 max-md:pb-5 select-none cursor-grab active:cursor-grabbing"
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={event => {
           // Touch transfers implicit capture from the tapped child to the track.
