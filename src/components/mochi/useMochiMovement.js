@@ -3,9 +3,8 @@ import { useLocation } from "react-router-dom";
 import { perches } from "./mochiConfig";
 import { placement } from "./placement";
 
-export function useMochiMovement(root, { paused, reduced, manualSleep }) {
+export function useMochiMovement(root, { paused, reduced, manualSleep, projectPage }) {
   const location = useLocation();
-  const projectPage = location.pathname === "/archive" || location.pathname.startsWith("/projects/");
   const locked = useRef(null);
   const [section, setSection] = useState("");
 
@@ -110,5 +109,5 @@ export function useMochiMovement(root, { paused, reduced, manualSleep }) {
     };
   }, [location, projectPage, paused, reduced, manualSleep, root]);
 
-  return { projectPage, location, section, facing: perches[section]?.facing ?? 1, defaultPose: perches[section]?.pose ?? "idle" };
+  return { location, section };
 }

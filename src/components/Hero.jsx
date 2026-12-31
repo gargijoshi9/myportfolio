@@ -12,13 +12,11 @@ export default function Hero() {
       id="hero" data-mochi-anchor="hero"
       className="relative w-full bg-hero-bg text-hero-text flex items-center px-page"
     >
-      {/* Background ambient glow */}
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-radial-[circle_at_center,_var(--color-accent)_0%,_transparent_70%] opacity-20 pointer-events-none"
       />
 
-      {/* Background noise texture */}
       <div
         aria-hidden="true"
         className="absolute inset-0 opacity-[0.025] pointer-events-none"
@@ -28,9 +26,7 @@ export default function Hero() {
       />
 
       <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 md:grid-cols-[1fr_minmax(18.5rem,38%)] gap-7 lg:gap-8 items-center">
-        {/* Left Side Content */}
         <div className="hero-copy @container flex flex-col justify-center text-left min-w-0">
-          {/* Terminal Input Line */}
           <div className="font-mono text-xs md:text-sm text-hero-rose/85 mb-4 space-y-1">
             <div className="flex items-center space-x-2">
               <span>~/yours-truly</span>
@@ -44,7 +40,6 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Animated Name */}
           <div className="mb-3 leading-none">
             <AnimatedName />
           </div>
@@ -56,7 +51,6 @@ export default function Hero() {
             I train models, build products and occasionally paint.
           </p>
 
-          {/* Primary CTAs */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
             <a
               href="#projects"
@@ -80,7 +74,6 @@ export default function Hero() {
             </a>
           </div>
 
-          {/* Social Links */}
           <div className="mt-2 flex flex-wrap items-center gap-3 lg:gap-5 font-mono text-xs sm:text-sm">
             <a
               href="https://github.com/gargijoshi9"
@@ -134,7 +127,6 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right Side Profile Window */}
         <div className="hero-profile mx-auto min-w-0">
           <motion.div
             initial={
@@ -143,7 +135,6 @@ export default function Hero() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             className="w-full bg-text-primary/65 border border-hero-rose/15 rounded-panel p-3 lg:p-4 shadow-panel">
-            {/* Mock Window Top Bar */}
             <div className="flex items-center justify-between border-b border-hero-rose/10 pb-3 mb-3 select-none">
               <div aria-hidden="true" className="flex items-center space-x-1.5">
                 <div className="w-3 h-3 rounded-full bg-[#ef4444] opacity-80" />
@@ -160,7 +151,6 @@ export default function Hero() {
               <div className="hidden lg:block w-12" />
             </div>
 
-            {/* Profile Image */}
             <div className="aspect-square w-full bg-gradient-to-br from-hero-bg to-[#1e0a0c] rounded-xl relative overflow-hidden mb-3 group">
               <img
                 src={`${import.meta.env.BASE_URL}gargi-900.webp`}
@@ -171,11 +161,9 @@ export default function Hero() {
                 className="w-full h-full object-cover contrast-[1.14] brightness-[0.97] saturate-[1.12] motion-safe:group-hover:scale-[1.03] transition-all duration-500 ease-out"
               />
 
-              {/* Subtle Image Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-text-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             </div>
 
-            {/* Monospace Metadata Table */}
             <dl className="font-mono text-xs space-y-[clamp(0.375rem,1svh,0.5rem)] text-hero-rose/80">
               <div className="flex justify-between items-center gap-3">
                 <dt>education</dt>
@@ -203,7 +191,6 @@ export default function Hero() {
                 <dt>status</dt>
 
                 <dd className="text-[#4ade80] font-semibold flex items-center gap-2 text-right">
-                  {/* Live Status Indicator */}
                   <span
                     aria-hidden="true"
                     className="relative flex h-2 w-2 shrink-0"
@@ -228,7 +215,6 @@ function AnimatedName() {
   const prefersReducedMotion = useReducedMotion();
   const [typedText, setTypedText] = useState("");
 
-  // Typing animation for the name
   useEffect(() => {
     if (prefersReducedMotion) {
       setTypedText(fullName);

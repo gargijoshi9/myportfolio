@@ -38,8 +38,10 @@
   .mochi[data-paused=true] .project-pose::after { animation-play-state: paused; }
 }
 @keyframes project-tail { 0%, 76%, 98%, 100% { rotate: 0deg; } 84% { rotate: 5deg; } 92% { rotate: -3deg; } }
-.mochi:is([data-place=archive],[data-place=detail]) { --safe-right: env(safe-area-inset-right, 0px); }
-.mochi:is([data-place=archive],[data-place=detail]) { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+.mochi:is([data-place=archive],[data-place=detail]) {
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
 .project-pose[data-perch=jump]::before,
 .project-pose[data-perch=jump]::after { display: none; }
 .mochi[data-journey=RESTING] .project-pose { transform-origin: bottom center; }
@@ -54,7 +56,6 @@
   clip-path: polygon(10% 0,90% 0,90% 25%,100% 25%,100% 75%,90% 75%,90% 100%,10% 100%,10% 75%,0 75%,0 25%,10% 25%);
 }
 .mochi[data-journey=RESTING]:has([data-perch=peek]:not([hidden]))::before { display: none; }
-.mochi[data-journey=RESTING] .mochi-pet { translate: none; }
 
 /* The carousel uses the complete top-peek artwork, including the collar. */
 .project-pose.featured-peek[data-perch=peek]::before { clip-path: none; }

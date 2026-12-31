@@ -39,6 +39,7 @@
   position: absolute;
   bottom: 0;
   width: var(--mochi-frame);
+  transform: scaleX(1);
   aspect-ratio: 1;
   left: calc((100% - var(--mochi-frame)) / 2);
   left: round(nearest, calc((100% - var(--mochi-frame)) / 2), 1px);
@@ -102,38 +103,8 @@ body:has(dialog[open], [aria-modal=true]) .mochi {
 }
 
 .mochi[data-place=skills] .mochi-zzz { display: none; }
-.mochi-seated { position: absolute; inset: 0; }
+.mochi-seated { position: absolute; inset: 0; transform-origin: bottom center; }
 .mochi[data-stage] .mochi-relaxed { transform-origin: bottom center; }
-.mochi-supervise {
-  --safe-left: env(safe-area-inset-left, 0px);
-  position: absolute;
-  padding: 5px 8px;
-  background: var(--color-cream-bg);
-  color: var(--color-hero-bg);
-  font: 11px/1.35 var(--font-mono);
-  white-space: nowrap;
-  box-shadow: 2px 0, -2px 0, 0 2px, 0 -2px, 3px 4px #1e0a0c55;
-  pointer-events: none;
-}
-.mochi-supervise::after {
-  content: "";
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  background: inherit;
-  box-shadow: 0 -2px, 0 2px, 3px 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mochi-supervise:not([hidden]) { animation: supervise 2.1s both; }
-}
-@keyframes supervise {
-  0% { opacity: 0; translate: 3px 2px; }
-  6%, 91% { opacity: 1; translate: 0 0; }
-  100% { opacity: 0; }
-}
-
 .hero-mochi-sprite {
   position: absolute;
   bottom: 0;
@@ -199,16 +170,23 @@ body:has(dialog[open], [aria-modal=true]) .mochi {
 @keyframes corner-tilt { 45% { rotate: -3deg; } }
 @keyframes corner-ear { 40% { rotate: 6deg; } }
 
-.mochi-seated { transform-origin: bottom center; }
-.mochi-supervise[data-for=keyboard] {
+.mochi-supervise {
+  --safe-left: env(safe-area-inset-left, 0px);
+  position: absolute;
+  background: var(--color-cream-bg);
+  color: var(--color-hero-bg);
+  font: 11px/1.2 var(--font-mono);
+  white-space: nowrap;
   --outline: var(--color-accent);
   border: 1px solid var(--outline);
   border-radius: 6px;
   padding: 3px 7px;
-  line-height: 1.2;
   box-shadow: 0 2px 3px #3a141812;
 }
-.mochi-supervise[data-for=keyboard]::after {
+.mochi-supervise::after {
+  content: "";
+  position: absolute;
+  background: inherit;
   width: 6px;
   height: 6px;
   top: calc(50% - 3px);
@@ -219,14 +197,14 @@ body:has(dialog[open], [aria-modal=true]) .mochi {
   box-shadow: none;
 }
 @media (prefers-color-scheme: dark) {
-  .mochi-supervise[data-for=keyboard] {
+  .mochi-supervise {
     --outline: var(--color-hero-rose);
     background: var(--color-hero-bg);
     color: var(--color-cream-bg);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mochi-supervise[data-for=keyboard]:not([hidden]) { animation: keyboard-note 2.1s ease both; }
+  .mochi-supervise:not([hidden]) { animation: keyboard-note 2.1s ease both; }
 }
 @keyframes keyboard-note {
   0% { opacity: 0; translate: 0 3px; }

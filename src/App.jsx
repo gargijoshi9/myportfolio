@@ -120,9 +120,11 @@ function App() {
         </Routes>
       </main>
       {!activeSection && <ContactSection />}
-      <div className="mochi-layer">
-        <Mochi manualSleep={manualSleep} />
-      </div>
+      {pathname !== "/gallery" && (
+        <div className="mochi-layer">
+          <Mochi manualSleep={manualSleep} projectPage={isProjectPage} />
+        </div>
+      )}
     </div>
   );
 }

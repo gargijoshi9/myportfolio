@@ -1,10 +1,8 @@
+import { clamp, smooth, mix } from "./motionMath";
 import { visualSize } from "./mochiConfig";
 import { placement } from "./placement";
 import { dimensions, inkRects, referenceHead } from "./projectPoses";
 
-const clamp = t => Math.max(0, Math.min(1, t));
-const smooth = t => t*t*(3-2*t);
-const mix = (a, b, t) => a + (b-a)*t;
 const topOf = element => element.getBoundingClientRect().top + scrollY;
 
 function keyboardAnchor(skills, size) {

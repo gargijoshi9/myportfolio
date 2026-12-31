@@ -1,6 +1,4 @@
-const clamp = t => Math.min(1, Math.max(0, t));
-const smooth = t => t*t*(3-2*t);
-const mix = (a, b, t) => a + (b-a)*t;
+import { clamp, smooth, mix } from "./motionMath";
 
 // Scroll supplies the target. Once released, finish a paused jump without
 // accumulating timed animations. A completed landing stays latched until

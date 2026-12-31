@@ -1,3 +1,4 @@
+import { clamp, smooth, mix } from "./motionMath";
 import { visualSize } from "./mochiConfig";
 import { heroMotion, sample } from "./heroMotion";
 import { dimensions, inkRects, referenceHead } from "./projectPoses";
@@ -8,10 +9,6 @@ export const projectMotion = {
   idleMin: 4000, idleMax: 8000,
   greetingDelay: 500, greetingDuration: 3000,
 };
-
-const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
-const smooth = t => t*t*(3-2*t);
-const mix = (a,b,t) => a+(b-a)*t;
 
 // Size against the unscaled grid slot. The active slide's transform is
 // sampled separately, so a swipe never scales the cat.

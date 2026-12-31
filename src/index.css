@@ -7,7 +7,6 @@
   --font-serif: 'Playfair Display', serif;
   
   --color-hero-bg: #3a1418;
-  --color-hero-overlay: rgba(58, 20, 24, 0.75);
   --color-hero-text: #FFFFFF;
   --color-hero-rose: #E8B4BC;
   
@@ -75,7 +74,6 @@ body {
   .section-copy { @apply max-w-2xl text-copy leading-relaxed text-text-secondary; }
   .section-label { @apply font-mono text-xs tracking-widest text-accent; }
   .panel { @apply min-w-0 rounded-panel border border-cream-border bg-cream-surface; }
-  .lift { @apply transition duration-300 hover:shadow-panel motion-safe:hover:-translate-y-1; }
   .tag { @apply rounded-lg bg-cream-bg text-accent font-mono text-xs px-2.5 py-1 wrap-anywhere; }
   .pill { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 font-mono text-xs transition-colors; }
 }

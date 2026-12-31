@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import { preload } from "react-dom";
 import { animate, motionValue } from "framer-motion";
 import corner from "../../assets/mochi/mochi-peek-corner.png";
-import { sheets } from "./mochiConfig";
-import { clips, geometry, heroMotion as config } from "./heroMotion";
+import { clips, sheets } from "./mochiConfig";
+import { geometry, heroMotion as config } from "./heroMotion";
 
 import { closingSprite } from "./closingSprite";
 import MochiSprite from "./MochiSprite";
@@ -120,7 +120,6 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       const stage = node.dataset.stage;
       if (!bubble.hidden || stage !== "keyboard") return;
 
-      bubble.dataset.for = stage;
       bubble.textContent = keyboardMessages[Math.floor(Math.random()*keyboardMessages.length)];
       const box = node.getBoundingClientRect();
       bubble.hidden = false;
@@ -172,7 +171,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         return;
       }
       const stage = sampleSections(g.route, scrollY, place.current, reduced);
-      if (!bubble.hidden && stage?.name !== bubble.dataset.for) closeBubble();
+      if (!bubble.hidden && stage?.name !== "keyboard") closeBubble();
       seat.style.scale = stage?.crouch ?? "";
       seat.hidden = stage?.name !== "experience";
       half.hidden = !stage?.pose;
@@ -334,7 +333,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
     selection.observe(track, { subtree: true, attributes: true, attributeFilter: ["style", "aria-hidden"] });
 
     function measure() {
-      if (bubble.dataset.for === "keyboard") closeBubble();
+      if (!bubble.hidden) closeBubble();
       if (!node.offsetWidth) return;
       g = geometry(hero, profile, node.offsetWidth, nav);
       g.card = projectAnchor(track, g.size, g.headSize);
@@ -451,7 +450,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
 
       </span>
       <span ref={seated} className="mochi-seated" hidden>
-        <MochiSprite pose={petting ? "pet" : "idle"} steady facing={1} reduced={reduced} paused={paused || section !== "experience"} />
+        <MochiSprite pose={petting ? "pet" : "idle"} reduced={reduced} paused={paused || section !== "experience"} />
       </span>
       <span ref={relaxed} className="project-pose mochi-relaxed" aria-hidden="true" hidden></span>
       <span ref={speech} role="status" className="mochi-supervise" hidden />

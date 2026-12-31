@@ -23,20 +23,9 @@ export const sheets = {
 // Optional "sections" on a registered animation overrides the resting pose
 // at those anchors. Non-looping clips play once on arrival, then return to idle.
 export const animations = {
-  peek: { sheet: "personality", row: 0, frames: [0], durations: [0], loop: false },
-  peekPet: { sheet: "movement", row: 0, frames: [1, 2, 0], durations: [100, 540, 560], loop: false },
   idle: { sheet: "base", row: 0, frames: [0, 1, 2, 3], durations: [4000, 55, 130, 55], blink: [4000, 8000], loop: true },
-  walk: { sheet: "base", row: 1, frames: [0, 1, 2, 3], durations: [120, 120, 120, 120], loop: true },
-  run: { sheet: "base", row: 1, frames: [0, 1, 2, 3], durations: [80, 80, 80, 80], loop: true },
-  exit: { sheet: "base", row: 2, frames: [0, 1], durations: [75, 70], loop: false },
-  enter: { sheet: "base", row: 2, frames: [2, 3], durations: [220, 95], loop: false },
   sleep: { sheet: "base", row: 3, frames: [0, 1, 2, 3], durations: [600, 500, 500, 600], loop: true },
   pet: { sheet: "base", row: 0, frames: [1, 2, 3], durations: [100, 540, 560], loop: false },
-};
-
-export const timing = {
-  inactivity: 40000,
-  settle: 95, exit: 145, enter: 220, land: 95,
 };
 
 export const duration = name => animations[name].durations.reduce((sum, ms) => sum + ms, 0);
@@ -44,14 +33,14 @@ export const duration = name => animations[name].durations.reduce((sum, ms) => s
 // Offsets are CSS pixels from the right edge and the chosen baseline.
 // Negative x moves inward. Positive y lowers the paws.
 export const perches = {
-  hero: { selector: ".hero-profile", stayAwake: true, x: 0, y: 0 },
+  hero: { selector: ".hero-profile", x: 0, y: 0 },
   projects: { selector: '.project-track [aria-roledescription="slide"][aria-hidden="false"]',
-    across: .79, x: 0, y: 1, stayAwake: true },
-  experience: { selector: ".touch-pan-y", stayAwake: true, x: -22, y: 1, mobile: { x: -10 } },
-  skills: { selector: ".skills-board", across: .82, sprites: { idle: "peek", pet: "peekPet" }, x: 0, y: 0, stayAwake: true },
-  achievements: { stayAwake: true, selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
-  art: { stayAwake: true, selector: ".scrapbook", x: -8, y: 0 },
-  contact: { stayAwake: true, selector: "footer", x: -16, y: 0, mobile: { x: -6, y: -3 } },
+    x: 0, y: 1 },
+  experience: { selector: ".touch-pan-y", x: -22, y: 1, mobile: { x: -10 } },
+  skills: { selector: ".skills-board", across: .82, x: 0, y: 0 },
+  achievements: { selector: "h2", edge: "bottom", x: -24, y: 0, mobile: { x: -4 } },
+  art: { selector: ".scrapbook", x: -8, y: 0 },
+  contact: { selector: "footer", x: -16, y: 0, mobile: { x: -6, y: -3 } },
 };
 
 // The seated Experience crop is the unit. The laptop and palette use
@@ -86,9 +75,6 @@ export const clips = {
   corner: { sheet: "corner", unit: 366, frames: [[0,0,365,377]] },
   grip: { sheet: "corner", unit: 366, frames: [
     [273,182,365,262], [97,285,184,375],
-  ] },
-  inspect: { sheet: "movement", unit: 204, frames: [
-    [83,67,254,271], [391,68,561,271], [700,70,869,271], [998,51,1178,271],
   ] },
   leap: { sheet: "movement", unit: 204, frames: [
     [42,1044,275,1198], [356,1004,573,1198], [666,990,899,1160], [978,1031,1212,1198],

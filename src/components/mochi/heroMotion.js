@@ -1,4 +1,4 @@
-export { clips } from "./mochiConfig";
+import { clamp, mix } from "./motionMath";
 
 export const heroMotion = {
   tilt: -4, navGap: 10,
@@ -6,9 +6,6 @@ export const heroMotion = {
   landing: .59, run: 1.1, stride: 1.3,
   emerge: 0, jump: .2, walk: .48, stop: .66,
 };
-
-const clamp = t => Math.max(0, Math.min(1, t));
-const mix = (a,b,t) => a + (b-a)*t;
 
 export function geometry(hero, profile, size, nav) {
   const rect = hero.getBoundingClientRect();

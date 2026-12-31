@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { dimensions, inkRects, paintPose, poses, referenceHead } from "./projectPoses";
 import { projectJourney, jumpPoint } from "./projectJourney";
-import { clips } from "./heroMotion";
-import { sheets } from "./mochiConfig";
+import { clips, sheets } from "./mochiConfig";
 import MochiSprite from "./MochiSprite";
 
 const rect = el => el.getBoundingClientRect();
@@ -235,7 +234,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
   return (
     <span ref={host} style={{ display: "contents" }}>
       <span ref={main} className="project-pose" hidden={manualSleep || asleep} aria-hidden="true"><b /></span>
-      {(manualSleep || asleep) && <MochiSprite pose="sleep" facing={1} reduced={reduced} paused={paused} />}
+      {(manualSleep || asleep) && <MochiSprite pose="sleep" reduced={reduced} paused={paused} />}
     </span>
   );
 }

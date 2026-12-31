@@ -1,58 +1,49 @@
 # Gargi Joshi — Developer Portfolio
 
-Welcome to my portfolio! This is a modern, single-page interactive site designed to highlight my work as an AI/ML & Full-Stack Engineer and IT student at PICT Pune. It is built to feel fast, premium, and visually alive.
+[Visit the portfolio](https://gargijoshi9.github.io/myportfolio/)
 
----
+Gargi Joshi’s portfolio brings together AI and machine learning projects, full-stack applications, professional experience, and original artwork.
 
-## ✨ Features
+## Features
 
-- **Interactive Hero & Terminal Indicator**: A sleek, dark-themed introduction featuring terminal commands, monospace headers, and fast scroll-navigation triggers.
-- **Project Showcases**: Balanced grids displaying active software developments, tags, live URLs, and git repositories.
-- **Academic & Engineering Timeline**: A visual progression of my engineering milestones, experience, and academic highlights.
-- **Art Gallery (Painting & Digital Art)**: A curated space featuring traditional canvas works and digital art pieces (such as my anime drawing of Deku and childhood drawings).
-  - Hover-based scaling and smooth zoom movements.
-  - Interactive **Lightbox Modal Overlay** powered by Framer Motion. Clicking an artwork zooms it into a full-screen blurred backdrop modal.
-  - Integrated document-level body scroll-locking during image preview mode.
-- **Interactive Contact Form**: A customized, responsive grid section on desktop (60% Form, 40% Links column) and vertical stacked layout on mobile:
-  - Form fields (`Name`, `Email`, `Message`) styled to match the site's dark aesthetic (`#3a1418`) with custom borders, input focus rings, and monospace labels.
-  - Native client-side **Web3Forms API** form submission integration.
-  - Spam prevention via a hidden honeypot (`botcheck`) input field.
-  - Button state transitions (`sending...`) and monospace inline success (`✓ got it — I'll reply soon.`) and error handlers.
-- **Persistent Interactive Cat Widget**: A fun terminal-inspired cat companion that toggles awake/sleep behaviors, persisting states via `localStorage`.
+- Browse featured projects, filter the archive, and open individual project pages.
+- Explore experience cards, an interactive skills keyboard, achievements, and certifications.
+- Open artwork in a lightbox, preview or download the résumé, and send a message through Web3Forms.
+- Follow Mochi, a pixel-art cat who moves between sections. Click or tap her to interact, or use the navigation control to put her to sleep. The site remembers this preference and respects reduced motion.
 
----
+## Development
 
-## 🛠️ Tech Stack
+The site uses React 19, React Router with hash routes, Vite 8, Tailwind CSS 4, Framer Motion, Lucide React, and React Icons.
 
-- **Core**: React 19 + Vite
-- **Styling**: Tailwind CSS v4 + Vanilla CSS custom variables
-- **Animations**: Framer Motion (transitions, hover micro-interactions, modal scale animations)
-- **Icons**: Lucide React
-- **Form Handler**: Web3Forms client API
+Use Node.js 20.19+ on the 20.x line or 22.12+ and npm. From the repository root, run
 
----
-
-## 💻 Local Setup & Development
-
-### 1. Prerequisites
-Ensure you have **Node.js** installed on your system.
-
-### 2. Clone and Install
-```bash
-git clone https://github.com/gargijoshi9/myportfolio.git
-cd myportfolio
-npm install
-```
-
-### 3. Run Development Server
-Start the local server with hot module replacement (HMR):
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-### 4. Build Production Bundle
-Build and optimize assets for deployment:
-```bash
-npm run build
-```
-This compiles the code and assets into the `/dist` directory.
+Open the local URL printed by Vite, normally [localhost:5173/myportfolio/](http://localhost:5173/myportfolio/).
+
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run lint` | Check the source with Oxlint |
+| `npm run build` | Generate the production site in `dist/` |
+| `npm run preview` | Serve the latest production build locally |
+
+The contact form uses a live endpoint. Mock Web3Forms when testing submissions.
+
+## Source layout
+
+- `src/App.jsx` and `src/main.jsx` define the home page, routes, and scroll restoration.
+- `src/components/` contains the sections and shared UI. Mochi’s sprites, anchors, and motion logic are configured in `src/components/mochi/`.
+- `src/pages/` contains the project archive, project details, and art gallery.
+- `src/data/` contains portfolio content, web-ready artwork, and the résumé. Project cover paths are relative to `public/`. Projects without screenshots use icon placeholders.
+- `src/assets/`, `src/styles/`, and `src/index.css` contain bundled assets and styles. Static files and keyboard icons live in `public/`.
+- `scripts/portfolio-seo.js` generates structured data and fallback HTML during the build.
+
+## Deployment
+
+Pushes to `main` trigger [the GitHub Pages workflow](.github/workflows/deploy.yml). It installs locked dependencies, builds the site, and publishes `dist/`. Vite uses the `/myportfolio/` base path so assets resolve under the project URL.
+
+See the [keyboard icon sources](public/skills/SOURCES.txt), [Devicon license](public/skills/DEVICON-LICENSE.txt), and [Caveat font license](src/assets/art/Caveat-LICENSE.txt).

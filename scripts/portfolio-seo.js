@@ -1,8 +1,7 @@
 import { featuredProjects, secondaryProjects } from '../src/data/projects.js'
 import { experiences } from '../src/data/experience.js'
-import { skillGroups } from '../src/data/skills.js'
+import { skills } from '../src/data/skills.js'
 
-const skills = skillGroups.flatMap(group => group.skills.map(skill => skill.name))
 const education = 'Currently pursuing a B.Tech in Information Technology with a minor in Finance at PICT Pune.'
 
 function schema(url) {

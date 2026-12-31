@@ -1,9 +1,7 @@
+import { clamp, smooth, mix } from "./motionMath";
 import { visualSize } from "./mochiConfig";
 import { inkRects } from "./projectPoses";
 
-const clamp = t => Math.max(0, Math.min(1, t));
-const smooth = t => t*t*(3-2*t);
-const mix = (a, b, t) => a+(b-a)*t;
 const rect = el => el.getBoundingClientRect();
 const top = el => rect(el).top+scrollY;
 
