@@ -24,8 +24,8 @@
   pointer-events: none;
 }
 @media (width < 1440px) { .mochi { --mochi-size: 88px; } }
-@media (width < 1024px) { .mochi { --mochi-size: 72px; } }
-@media (width < 768px) { .mochi { --mochi-size: 56px; } }
+@media (width < 1024px) { .mochi { --mochi-size: 76px; } }
+@media (width < 768px) { .mochi { --mochi-size: 76px; } }
 .mochi button {
   cursor: pointer;
   touch-action: manipulation;

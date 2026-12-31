@@ -52,11 +52,13 @@ function drawGrip(image, paws, pose, g, x, y) {
       : Math.max(g.radius * (.8 - .46*g.tight), g.headSize * (.29 - .19*g.tight));
     // Release from the resting grip in head-local coordinates so the
     // paws travel with the face as it clears the frame.
-    const gripX = g.rim - (release ? Math.round(g.headX - g.size/2) : x) + (i ? 0 : offset);
+    const gripX = g.mobile
+      ? g.rim - (release ? Math.round(g.headX - g.size/2) : x) - (i ? 0 : offset)
+      : g.rim - (release ? Math.round(g.headX - g.size/2) : x) + (i ? 0 : offset);
     const gripY = g.top - (release ? Math.round(g.headY - g.size) : y) + (i ? offset : 0);
-    const tuckedX = g.size/2 + scale*(i ? -.12 : .37);
+    const tuckedX = g.size/2 + scale*(g.mobile ? (i ? .12 : -.37) : (i ? -.12 : .37));
     const tuckedY = g.size - scale*(i ? .13 : .43);
-    draw(paw, { clip: "grip", frame: i, scale }, g.size);
+    draw(paw, { clip: "grip", frame: i, scale, direction: g.mobile ? -1 : 1 }, g.size);
     paw.style.left = Math.round(gripX + (tuckedX-gripX)*release - scale*.125) + "px";
     paw.style.top = Math.round(gripY + (tuckedY-gripY)*release - scale*.115) + "px";
     paw.style.clipPath = i ? "polygon(0 0,68% 0,100% 30%,100% 100%,0 100%)"
@@ -261,13 +263,22 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
         paws.hidden = flight.current.hidden = true;
         return;
       }
-      if (pose.mask === "corner") {
+      if (pose.mask === "top") {
+        // Clip behind the top edge only while rising up; once resting, let both paws drape over the rim.
+        const bottom = Math.max(0, y + g.size - g.top);
+        mask.style.clipPath = pose.release > 0.15 || reveal.get() >= 0.99 ? "" : `inset(-40px -40px ${bottom}px -40px)`;
+      } else if (pose.mask === "corner") {
         // Subtract the actual rounded window from the head layer only.
-        const left = g.rim - x + (g.mobile ? pose.release * g.headSize : 0);
         const top = g.top - y;
         const r = g.radius;
         const end = g.size + 40;
-        mask.style.clipPath = `path("M-40 -40 H${end} V${top} H${left+r} A${r} ${r} 0 0 0 ${left} ${top+r} V${end} H-40 Z")`;
+        if (g.mobile) {
+          const right = g.rim - x - pose.release * g.headSize;
+          mask.style.clipPath = `path("M-40 -40 H${end} V${end} H${right} V${top+r} A${r} ${r} 0 0 0 ${right-r} ${top} H-40 Z")`;
+        } else {
+          const left = g.rim - x;
+          mask.style.clipPath = `path("M-40 -40 H${end} V${top} H${left+r} A${r} ${r} 0 0 0 ${left} ${top+r} V${end} H-40 Z")`;
+        }
       } else {
         mask.style.clipPath = pose.mask === "left"
           ? `inset(-30px ${x + g.size - g.rim}px -30px -30px)` : "";
@@ -318,8 +329,14 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       render();
     }
     let selected = track.querySelector('[aria-hidden="false"]');
+    let followFrame;
     const selection = new MutationObserver(() => {
-      follow();
+      if (!followFrame) {
+        followFrame = requestAnimationFrame(() => {
+          followFrame = null;
+          follow();
+        });
+      }
       const active = track.querySelector('[aria-hidden="false"]');
       if (active !== selected) {
         const next = selected.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_FOLLOWING;
@@ -423,6 +440,7 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
       document.removeEventListener("load", measure, true);
       window.removeEventListener("scroll", scheduleScroll);
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(followFrame);
       for (const timer of [idleTimer, restoreTimer, introTimer, stopTimer]) clearTimeout(timer);
       tween?.stop();
       progress.destroy();

@@ -12,29 +12,38 @@ export function geometry(hero, profile, size, nav) {
   const panel = profile.getBoundingClientRect();
   const bottom = rect.bottom + scrollY;
   const mobile = innerWidth < 768;
-  const edge = panel.left;
+  // On mobile, anchor Mochi to the top-right corner of the profile window.
+  const edge = mobile ? panel.right : panel.left;
   const top = panel.top + scrollY;
   const radius = parseFloat(getComputedStyle(profile.firstElementChild).borderTopLeftRadius);
   const ceiling = rect.top + scrollY + nav.offsetHeight + heroMotion.navGap;
   const links = hero.querySelector(".hero-copy").getBoundingClientRect();
   const space = top - (mobile ? links.bottom + scrollY + 3 : ceiling);
   // Pivot around the corner toward the side before reducing the head size.
-  const headSize = mobile ? Math.min(size, space / .68, (edge - 2) / .39)
+  const headSize = mobile ? Math.min(size, Math.max(54, space / .62))
     : Math.min(size, Math.max(size * .76, space / .46));
   const rise = Math.min(headSize * .67, space - 2);
   const tight = clamp((.67 - rise / headSize) / .42);
-  const headX = Math.max(headSize * .5 + 2, edge - headSize * (.04 + tight * .30));
-  const headY = top - rise + headSize * 378 / 366;
+  const headX = mobile
+    ? panel.right - headSize * 0.82
+    : Math.max(headSize * .5 + 2, edge - headSize * (.04 + tight * .30));
+  const headY = mobile
+    ? top + headSize * 0.11
+    : top - rise + headSize * 378 / 366;
   const ground = bottom - 1;
   const gap = rect.bottom - panel.bottom;
   // Reserve the widest airborne silhouette beside the CTA row on tablets.
   const controls = [...hero.querySelectorAll(".hero-copy a, .hero-copy button")];
-  const clear = edge - Math.max(...controls.map(el => el.getBoundingClientRect().right));
+  const clear = panel.left - Math.max(...controls.map(el => el.getBoundingClientRect().right));
   const leapSize = mobile ? size : Math.min(size, Math.max(size * .7, (clear - 5) / 1.2));
   const bend = mobile ? 0 : Math.min(size * .26, Math.max(0, clear - leapSize * 1.25 - 6));
   const railSize = Math.min(size, (rect.right - panel.right + 11) / 1.18);
-  const rail = Math.max(railSize*.61 + 1, edge - railSize*.59);
-  const runEnd = Math.min(panel.right - 4, rect.right - railSize*.6 - 1) - size*heroMotion.run;
+  const rail = mobile
+    ? Math.min(rect.right - railSize * .61 - 1, edge + railSize * .59)
+    : Math.max(railSize*.61 + 1, edge - railSize*.59);
+  const runEnd = mobile
+    ? Math.max(panel.left + size * .5 + 4, rail - size * .65)
+    : Math.min(panel.right - 4, rect.right - railSize*.6 - 1) - size*heroMotion.run;
   const landing = mobile ? rail : Math.min(innerWidth * heroMotion.landing, edge - leapSize * .58);
 
   return {
@@ -59,15 +68,30 @@ export function sample(g, progress, direction, walking, reveal, look, pet) {
     const release = out*out*(3-2*out);
     const side = clamp(out*1.65);
     const emerge = side*side*(3-2*side);
+    if (mobile) {
+      const peekY = mix(g.top + headSize * .95, g.headY, reveal);
+      const scale = mix(headSize, g.railSize, release);
+      const clearance = g.ceiling + progress * g.length + scale * 1.04;
+      const curious = !out && (pet || look === 2);
+      return {
+        x: mix(g.headX, start, emerge),
+        y: Math.max(clearance, mix(peekY, from, release)),
+        clip: "peek", frame: curious ? 3 : 0, curious: false,
+        direction: 1,
+        scale, angle: 0, mask: "top", release,
+        grip: 0, blend: clamp((out - .65) / .35),
+      };
+    }
     const peekX = mix(rim + headSize*.62, g.headX, reveal);
     const peekY = mix(g.top + headSize*1.1, g.headY, reveal);
     const angle = c.tilt * (1-release);
-    const scale = mix(headSize, mobile ? g.railSize : g.leapSize, release);
+    const scale = mix(headSize, g.leapSize, release);
     const clearance = g.ceiling + progress*g.length + scale*1.04;
     return {
       x: mix(peekX, start, emerge),
       y: Math.max(clearance, mix(peekY, from, release)),
       clip: "corner", frame: 0, curious: !out && (pet || look === 2),
+      direction: 1,
       scale, angle, mask: "corner", release,
       grip: clamp(reveal * 5 - 4), blend: clamp((out - .72) / .28),
     };

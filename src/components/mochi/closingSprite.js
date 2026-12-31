@@ -18,7 +18,7 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
   const abort = new AbortController();
   const listen = (el, event, handler) => el?.addEventListener(event,handler,{signal:abort.signal});
   let geometry, path, anchor, current, size, nav, blocked = false;
-  let action, timer, stopTyping, dismiss, raf, lastPaint;
+  let action, timer, stopTyping, dismiss, deliveredTimer, delivered = false, raf, lastPaint;
 
   function paint(pose, frame = 0) {
     const [sheet, source, w, h, feet, coords] = frames[pose];
@@ -104,7 +104,6 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
     if (current === "art") {
       if (action === "painting") return;
       if (!reduced) sequence("painting","art",[0,1,2,3,1,0],155);
-      if (Math.random() >= .4) return;
     }
     const list = messages[current];
     say(list[Math.floor(Math.random()*list.length)],current === "art" ? 1800 : 2000);
@@ -112,33 +111,49 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
 
   function input(event) {
     if (!event.target.matches('input[name="name"],input[name="email"],textarea[name="message"]') ||
-        blocked || current !== "contact" || reduced || action === "success") return;
+        blocked || current !== "contact" || reduced) return;
+    if (action === "success") {
+      clearTimeout(deliveredTimer);
+      delivered = false;
+      hideNote();
+    }
     if (action !== "typing") sequence("typing","contact",[1,3,0,3],170);
     clearTimeout(stopTyping);
     stopTyping = setTimeout(idle,600);
   }
   function success() {
-    if (current !== "contact" || blocked) return;
+    if (blocked || !path) return;
     reset();
     hideNote();
+    clearTimeout(deliveredTimer);
+    delivered = true;
+    current = "contact";
+    sprite.hidden = false;
+    action = "success";
+    redraw();
     if (!reduced) sequence("success","wave",[1,0,1,2,3,1,0,1,2,3],220);
     heart.hidden = false;
-    say("delivered with love!",2200);
+    say("i'll let gargi know!",2800);
+    deliveredTimer = setTimeout(() => {
+      delivered = false;
+      if (action === "success") idle();
+      redraw();
+    }, 3000);
   }
   function render(place) {
     if (!path || blocked) return false;
-    let point = sampleClosing(path,scrollY,place,reduced);
+    let point = delivered ? path.anchors.at(-1) : sampleClosing(path,scrollY,place,reduced);
     // On short screens a visitor may start typing before the laptop
     // perch has entered the viewport.
     const field = document.activeElement;
-    if (innerWidth < 1024 && form.contains(field) && field.matches("input,textarea")) {
+    if (!delivered && innerWidth < 1024 && form.contains(field) && field.matches("input,textarea")) {
       const box = field.getBoundingClientRect();
       const top = Math.max(nav, visual?.offsetTop ?? 0);
       const bottom = (visual?.height ?? innerHeight) + (visual?.offsetTop ?? 0);
       if (box.bottom > top && box.top < bottom) {
         const desk = path.anchors.at(-1);
         point = desk.y-scrollY-desk.width >= top && desk.y-scrollY <= bottom
-          ? desk : { ...desk, width: 39, y: box.top+scrollY-2 };
+          ? desk : { ...desk, width: innerWidth < 768 ? Math.max(68, desk.width * 0.9) : 50, y: box.top+scrollY-2 };
       }
     }
     if (!point && !current) return false;
@@ -217,6 +232,7 @@ export function closingSprite(node, sprite, note, heart, reduced, redraw) {
     abort.abort();
     reset();
     hideNote();
+    clearTimeout(deliveredTimer);
     cancelAnimationFrame(raf);
     resize.disconnect();
     dialog.disconnect();

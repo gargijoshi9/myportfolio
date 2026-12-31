@@ -179,7 +179,7 @@ export default function ProjectPerch({ pathname, search, reduced, paused, manual
       const compact = margin < 78;
       const inset = compact ? 1 : Math.min(24, margin*.14);
       const rest = compact
-        ? dimensions("peek", Math.min(head, Math.max(innerWidth < 768 ? 22 : 14, (margin-2)*.96)))
+        ? dimensions("peek", Math.min(head, Math.max(innerWidth < 768 ? 56 : 18, (margin-2)*.96)))
         : dimensions("half", Math.min(head, (margin-inset-2)*249/416));
       floor = {
         pose: rest, x: right - inset - rest.width/2,

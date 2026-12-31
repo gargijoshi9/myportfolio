@@ -25,7 +25,7 @@ export default function Hero() {
         }}
       />
 
-      <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 md:grid-cols-[1fr_minmax(18.5rem,38%)] gap-7 lg:gap-8 items-center">
+      <div className="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 md:grid-cols-[1fr_minmax(18.5rem,38%)] gap-11 md:gap-7 lg:gap-8 items-center">
         <div className="hero-copy @container flex flex-col justify-center text-left min-w-0">
           <div className="font-mono text-xs md:text-sm text-hero-rose/85 mb-4 space-y-1">
             <div className="flex items-center space-x-2">

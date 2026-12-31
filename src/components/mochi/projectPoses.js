@@ -1,10 +1,10 @@
 import { poses } from "./mochiConfig";
 export { poses };
 
-// Use the same responsive CSS size as Hero. On phones the 28px gap
-// and the profile's left inset limit the 366px corner sprite.
+// Use the same responsive CSS size as Hero, keeping Mochi clearly readable
+// on narrow mobile screens instead of clamping down to the small bezel margin.
 export function referenceHead(size, heroSize) {
-  const mobile = Math.min(size, 25/.68, (Math.max(16, (innerWidth-360)/2)-2)/.39);
+  const mobile = Math.min(size, Math.max(54, size * .84));
   return (heroSize ?? (innerWidth < 768 ? mobile : size)) * 300/366;
 }
 

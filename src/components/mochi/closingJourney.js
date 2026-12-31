@@ -17,6 +17,7 @@ function awardSeat(section, size) {
 
 function artSeat(section, size) {
   const prints = section.querySelectorAll(".art-print");
+  const mobile = innerWidth < 768;
   const print = prints[innerWidth >= 1024 ? 2 : 1];
   const box = rect(print);
   const matrix = new DOMMatrix(getComputedStyle(print).transform);
@@ -24,13 +25,15 @@ function artSeat(section, size) {
   // Exclude the gallery's one-time reveal translation from the scroll path.
   const reveal = new DOMMatrix(getComputedStyle(print.parentElement).transform);
   const span = Math.abs(matrix.a)*print.offsetWidth+Math.abs(matrix.c)*print.offsetHeight;
-  const x = box.left+box.width/2+span/2-Math.min(span*.24,size*.72);
+  const x = box.left+box.width/2+(mobile ? 0 : span/2-Math.min(span*.24,size*.72));
   // The top of the bounding rectangle is a corner of a tilted print.
   // Intersect the actual top edge with the vertical through the paws.
   const surface = box.top+box.height/2-reveal.m42 - print.offsetHeight*Math.hypot(matrix.a,matrix.b)/(2*Math.cos(angle))
     + (x-box.left-box.width/2)*Math.tan(angle);
   const lines = [...section.querySelectorAll("header h2, header p")].flatMap(inkRects);
-  let width = Math.min(size*visualSize.art, span*.88, (innerWidth-x-3)*2);
+  let width = mobile
+    ? Math.min(size*visualSize.art*1.12, span*1.02, (innerWidth-x-4)*2)
+    : Math.min(size*visualSize.art, span*.88, (innerWidth-x-3)*2);
   for (const line of lines) {
     // Only the ears and head occupy the top of the painter crop.
     const gap = surface-line.bottom-3;
@@ -38,21 +41,40 @@ function artSeat(section, size) {
     width = Math.min(width, Math.max(side/.33, gap*302/258),
       Math.max(side*2, gap*302/162));
   }
-  return { name: "art", x, y: surface+scrollY, width: Math.max(26,width) };
+  return { name: "art", x, y: surface+scrollY, width: Math.max(mobile ? 76 : 26,width) };
+}
+
+function contactHeaderSeat(contact, width) {
+  const heading = contact.querySelector("header h2");
+  const lines = inkRects(heading);
+  const firstLine = lines[0];
+  const headerBox = rect(contact.querySelector("header"));
+  const x = headerBox.right - width / 2;
+  const y = (firstLine ? firstLine.bottom : headerBox.top + 48) + scrollY + 6;
+  return { name: "contact", x, y, width };
 }
 
 function workstation(contact, size, ceiling) {
   const form = contact.querySelector("form");
   const info = rect(form.nextElementSibling);
+  const mobile = innerWidth < 768;
   const desktop = innerWidth >= 1024;
+  if (mobile) {
+    // Keep the exact second-photo spot (right side above Email / beside Send Message)
+    // at a consistent larger mobile size.
+    const width = Math.max(76, size);
+    const x = info.right - width * 0.56;
+    const y = info.top + scrollY;
+    return { name: "contact", x, y, width };
+  }
   const x = info.right - (desktop ? size*.74 : size*.54);
   let y = info.top;
   const copy = [...contact.querySelectorAll("header h2, header p")].flatMap(inkRects);
-  let width = desktop ? size*visualSize.contact : Math.min(68, size*visualSize.contact);
+  let width = desktop ? size*visualSize.contact : Math.min(72, size*visualSize.contact);
   // Pick a label row that stays visible even at the end of the page.
   if (!desktop) {
     for (const field of form.querySelectorAll('[name="name"],[name="email"],textarea')) {
-      if (field.name !== "name") width = Math.min(width, 39);
+      if (field.name !== "name") width = Math.min(width, 54);
       const edge = rect(field).top-2;
       if (edge+scrollY-width >= ceiling) {
         y = edge;
@@ -69,29 +91,59 @@ function workstation(contact, size, ceiling) {
 export function closingPath({ awards, art, contact, keyboard, nav, size }) {
   const width = document.documentElement.clientWidth;
   const height = innerHeight;
+  const mobile = width < 768;
   const maxScroll = document.documentElement.scrollHeight-height;
   const hint = inkRects(document.querySelector("#skills header p"))[0];
-  const anchors = [
-    { ...keyboard, width: keyboard.pose.width, hint: hint && { bottom: hint.bottom+scrollY, left: hint.left, right: hint.right } },
-    awardSeat(awards,size), artSeat(art,size), workstation(contact,size,maxScroll+nav+12),
-  ];
-  const legs = [awards,art,contact].map((section, i) => {
+  const desk = workstation(contact, size, maxScroll + nav + 12);
+  const anchors = mobile
+    ? [
+        { ...keyboard, width: keyboard.pose.width, hint: hint && { bottom: hint.bottom+scrollY, left: hint.left, right: hint.right } },
+        awardSeat(awards, size),
+        artSeat(art, size),
+        contactHeaderSeat(contact, desk.width),
+        desk,
+      ]
+    : [
+        { ...keyboard, width: keyboard.pose.width, hint: hint && { bottom: hint.bottom+scrollY, left: hint.left, right: hint.right } },
+        awardSeat(awards, size),
+        artSeat(art, size),
+        desk,
+      ];
+  const targets = mobile ? [awards, art, contact, contact] : [awards, art, contact];
+  const legs = targets.map((section, i) => {
     const from = anchors[i], to = anchors[i+1];
-    const start = from.y-nav-(from.pose?.rise ?? from.width*1.17)-20;
-    const arrival = section === contact ? Math.min(top(section)-nav-80, to.y-height*.63) : top(section)-nav-80;
-    const end = Math.max(start+1,Math.min(maxScroll-32, Math.max(arrival, to.y-height+42)));
+    const isContactIntro = mobile && i === 2;
+    const isContactHop = mobile && i === 3;
+    const start = isContactHop
+      ? from.y - nav - 8
+      : from.y-nav-(from.pose?.rise ?? from.width*1.17)-20;
+    const arrival = isContactIntro
+      ? Math.max(start + 1, top(section) - nav - 24)
+      : isContactHop
+        ? Math.max(start + 1, Math.min(maxScroll - 16, to.y - height * 0.56))
+        : section === contact
+          ? Math.min(top(section)-nav-80, to.y-height*.63)
+          : top(section)-nav-80;
+    const end = Math.max(start+1, Math.min(maxScroll-16, isContactIntro ? arrival : Math.max(arrival, to.y-height+42)));
     const room = width-rect(section.firstElementChild).right;
-    const lane = Math.min(size, Math.max(width < 768 ? 20 : 15,room-6));
+    const lane = Math.min(size, Math.max(mobile ? 58 : 20, room-6));
     const side = Math.min(width-lane/2-2, width-room+lane/2+4);
-    return { from, to, start, end, side, lane, height, nav };
+    return { from, to, start, end, side, lane, height, nav, direct: isContactHop };
   });
   return { anchors, legs };
 }
 
 function hop(leg, scroll) {
-  const { from, to, start, end, lane, side, height, nav } = leg;
+  const { from, to, start, end, lane, side, height, nav, direct } = leg;
   const span = end-start;
   const t = clamp((scroll-start)/span);
+  if (direct) {
+    const eased = smooth(t);
+    const x = mix(from.x, to.x, eased);
+    const y = mix(from.y, to.y, eased) - Math.min(28, from.width * 0.35) * 4 * t * (1 - t);
+    return { name: "flight", x, y, width: from.width, direction: 1,
+      frame: t < .12 ? 0 : t < .31 ? 1 : t < .86 ? 2 : 3 };
+  }
   const long = span > height*.76;
   const take = long ? Math.min(.38, 300/span) : .5;
   const land = long ? 1-Math.min(.38, 320/span) : .5;

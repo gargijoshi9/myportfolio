@@ -20,18 +20,19 @@ function Slide({ project, index, position, active, select }) {
   const scale = useTransform(distance, [0, 1], [1, 0.83]);
   const opacity = useTransform(distance, [0, 1, 1.25, 1.95], [1, 0.65, 0.55, 0]);
   const zIndex = useTransform(distance, value => 4 - Math.round(value * 2));
-  const shadow = useTransform(distance, [0, 1], [0.26, 0.025]);
-  const boxShadow = useTransform(shadow, alpha =>
-    `0 18px 34px -15px rgb(58 20 24 / ${alpha}), 0 4px 10px -4px rgb(58 20 24 / ${alpha * 0.55})`
-  );
   const selected = index === active;
   const direction = wrap(index - active) === 1 ? 1 : wrap(active - index) === 1 ? -1 : 0;
 
   return (
     <motion.div role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`}
       aria-hidden={!selected} inert={!selected && !direction}
-      className="relative col-start-1 row-start-1 min-w-0 rounded-[18px]"
-      style={{ x, y, scale, opacity, zIndex, boxShadow }}>
+      className="relative col-start-1 row-start-1 min-w-0 rounded-[18px] will-change-transform"
+      style={{
+        x, y, scale, opacity, zIndex,
+        boxShadow: selected
+          ? "0 18px 34px -15px rgb(58 20 24 / 0.26), 0 4px 10px -4px rgb(58 20 24 / 0.14)"
+          : "0 10px 20px -14px rgb(58 20 24 / 0.12)",
+      }}>
       <div inert={!selected} className="h-full">
         <ProjectCard project={project} carousel />
       </div>
@@ -54,10 +55,11 @@ export default function ProjectCarousel() {
   const suppressClick = useRef(false);
   const wheelPreview = useRef(null);
 
-  const select = useCallback(step => {
+  const select = useCallback((step, options) => {
     if (drag.current?.moving) return;
     wheelPreview.current = null;
-    const target = destination.current + step;
+    const base = options?.from ?? destination.current;
+    const target = base + step;
     destination.current = target;
     lastSelection = wrap(target);
     setActive(lastSelection);
@@ -66,7 +68,17 @@ export default function ProjectCarousel() {
     }
     position.stop();
     if (reduced) position.set(target);
-    else animate(position, target, { duration: 0.54, ease: [0.22, 0.75, 0.24, 1] });
+    else if (options?.spring) {
+      animate(position, target, {
+        type: "spring",
+        stiffness: 240,
+        damping: 30,
+        mass: 0.9,
+        velocity: options.velocity ?? 0,
+      });
+    } else {
+      animate(position, target, { duration: 0.54, ease: [0.22, 0.75, 0.24, 1] });
+    }
   }, [position, reduced]);
 
   useEffect(() => {
@@ -130,8 +142,106 @@ export default function ProjectCarousel() {
     };
   }, [select, position, reduced]);
 
+  // Dedicated touch swipe handling for mobile screens (leaves laptop mouse/wheel untouched).
+  // Calling preventDefault() only after horizontal intent locks stops iOS Safari from
+  // fighting the gesture or cancelling it mid-swipe, and hands off finger velocity to a spring.
+  useEffect(() => {
+    const node = track.current;
+    let touch = null;
+
+    function onTouchStart(event) {
+      if (event.touches.length !== 1) {
+        touch = null;
+        return;
+      }
+      const point = event.touches[0];
+      suppressClick.current = false;
+      wheelPreview.current = null;
+      touch = {
+        id: point.identifier,
+        startX: point.clientX,
+        startY: point.clientY,
+        anchorX: point.clientX,
+        lastX: point.clientX,
+        time: event.timeStamp,
+        velocity: 0,
+        stride: node.firstElementChild.offsetWidth * stride,
+        moving: false,
+        origin: 0,
+      };
+    }
+
+    function onTouchMove(event) {
+      if (!touch) return;
+      const point = [...event.touches].find(t => t.identifier === touch.id);
+      if (!point) return;
+      const dx = point.clientX - touch.startX;
+      const dy = point.clientY - touch.startY;
+      if (!touch.moving) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+        // Let vertical page scrolling pass through cleanly.
+        if (Math.abs(dy) > Math.abs(dx) * 1.15) {
+          touch = null;
+          return;
+        }
+        touch.moving = true;
+        touch.anchorX = point.clientX;
+        touch.lastX = point.clientX;
+        touch.time = event.timeStamp;
+        suppressClick.current = true;
+        position.stop();
+        touch.origin = position.get();
+      }
+      if (event.cancelable) event.preventDefault();
+      const elapsed = event.timeStamp - touch.time;
+      if (elapsed > 0) {
+        const instant = (point.clientX - touch.lastX) / elapsed;
+        touch.velocity = touch.velocity * 0.4 + instant * 0.6;
+      }
+      touch.lastX = point.clientX;
+      touch.time = event.timeStamp;
+      const progress = -(point.clientX - touch.anchorX) / touch.stride;
+      const clamped = Math.max(-1.08, Math.min(1.08, progress));
+      if (!reduced) position.set(touch.origin + clamped);
+    }
+
+    function onTouchEnd(event) {
+      const gesture = touch;
+      touch = null;
+      if (!gesture?.moving) return;
+      const current = position.get();
+      const base = Math.round(gesture.origin);
+      const stale = event.timeStamp - gesture.time > 100;
+      const fingerVelocity = stale ? 0 : gesture.velocity;
+      // Convert px/ms to slides/sec for Framer Motion spring handoff.
+      const slideVelocity = -(fingerVelocity * 1000) / gesture.stride;
+      const dragSlides = (gesture.anchorX - gesture.lastX) / gesture.stride;
+      const projected = dragSlides - (fingerVelocity * 180) / gesture.stride;
+      let step = 0;
+      if (Math.abs(projected) > 0.22 || Math.abs(dragSlides) > 0.18) {
+        step = Math.sign(projected || dragSlides);
+      }
+      // If user already dragged past a neighbor during a fast flick, anchor to base cleanly.
+      const from = Math.abs(current - base) > 0.75 ? Math.round(current) : base;
+      if (from !== base && step === Math.sign(from - base)) step = 0;
+      select(step, { spring: true, velocity: slideVelocity, from });
+    }
+
+    node.addEventListener("touchstart", onTouchStart, { passive: true });
+    node.addEventListener("touchmove", onTouchMove, { passive: false });
+    node.addEventListener("touchend", onTouchEnd, { passive: true });
+    node.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    return () => {
+      node.removeEventListener("touchstart", onTouchStart);
+      node.removeEventListener("touchmove", onTouchMove);
+      node.removeEventListener("touchend", onTouchEnd);
+      node.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [position, reduced, select]);
+
   function start(event) {
-    if (!event.isPrimary || event.button !== 0) return;
+    // Touch is handled by the dedicated non-passive touch listeners above.
+    if (event.pointerType === "touch" || !event.isPrimary || event.button !== 0) return;
     suppressClick.current = false;
     drag.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -141,6 +251,7 @@ export default function ProjectCarousel() {
   }
 
   function move(event) {
+    if (event.pointerType === "touch") return;
     const gesture = drag.current;
     if (gesture?.id !== event.pointerId) return;
     const dx = event.clientX - gesture.x;
@@ -167,6 +278,7 @@ export default function ProjectCarousel() {
   }
 
   function finish(event) {
+    if (event.pointerType === "touch") return;
     const gesture = drag.current;
     if (gesture?.id !== event.pointerId) return;
     drag.current = null;
@@ -186,7 +298,7 @@ export default function ProjectCarousel() {
         }
       }}>
       <div ref={track} tabIndex={0} role="group" aria-label="Featured projects"
-        className="project-track grid justify-center [--peek-gap:4px] md:[--peek-gap:14px] lg:[--peek-gap:20px] pt-[calc(0.75rem+var(--peek-gap))] pb-9 max-md:pb-5 select-none cursor-grab active:cursor-grabbing"
+        className="project-track grid justify-center [--peek-gap:10px] md:[--peek-gap:14px] lg:[--peek-gap:20px] pt-[calc(0.75rem+var(--peek-gap))] pb-9 max-md:pb-5 select-none cursor-grab active:cursor-grabbing"
         onPointerDown={start} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={event => {
           // Touch transfers implicit capture from the tapped child to the track.

@@ -38,7 +38,7 @@ export function measureJourney(g, experience, skills, track) {
   const sideRoom = width/2 - slide*(.96+.83/2);
   const deck = experience.querySelector(".touch-pan-y").getBoundingClientRect();
   const room = width - deck.right;
-  const flight = Math.min(size, Math.max(19, room*.72));
+  const flight = Math.min(size, Math.max(width < 768 ? 56 : 24, room*.72));
   const controls = experience.querySelector('button[aria-label="Next experience"]').getBoundingClientRect();
   const heading = inkRects(skills.querySelector("h2"));
   // At intermediate widths the hint sits directly over the perch. Pass
@@ -62,7 +62,7 @@ export function measureJourney(g, experience, skills, track) {
     const latest = Math.min(end-40, boundary-nav-ledge.rise-8);
     const land = Math.min(latest-8, Math.max(start+span*.45, boundary-height+16));
     const leave = Math.min(latest, Math.max(land+Math.min(64, span*.1), start+span*.65));
-    const railWidth = Math.min(size, Math.max(width < 768 ? 26 : 36, room-6));
+    const railWidth = Math.min(size, Math.max(width < 768 ? 56 : 36, room-6));
     const rail = width-railWidth/2-3;
     const x = Math.min(width-ledgeWidth/2-5, Math.max(width*.825,
       target === seat ? link.right+ledgeWidth/2+5 : 0));

@@ -25,7 +25,7 @@ export default function ArtSection() {
           <h2 className="section-heading">
             When the laptop closes, the <em className="font-serif text-accent">canvas</em> opens.
           </h2>
-          <p className="text-text-secondary text-sm md:text-base">
+          <p className="text-text-secondary text-sm md:text-base max-md:max-w-[60%]">
             Somewhere between debugging and deadlines, I still find time to draw.
           </p>
         </header>
