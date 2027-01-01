@@ -80,8 +80,8 @@ export default function HeroSprite({ root, paused, reduced, petting, section }) 
   const speech = useRef(null);
   const sprite = useRef(null);
   const flight = useRef(null);
-  if (section === "hero") preload(corner, { as: "image" });
   const grip = useRef(null);
+  if (section === "hero" && window.innerWidth >= 768) preload(corner, { as: "image" });
   const reaction = useRef(false);
   const redraw = useRef(null);
 
