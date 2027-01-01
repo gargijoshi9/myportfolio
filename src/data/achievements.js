@@ -33,13 +33,13 @@ export const certifications = [
   {
     title: "Supervised Machine Learning: Regression and Classification",
     issuer: "DeepLearning.AI & Stanford Online",
-    date: "Sept 2026",
+    date: "Sep 2026",
     credentialUrl: "https://www.coursera.org/account/accomplishments/verify/2Y8ERO16PQ6B",
   },
   {
     title: "Software Engineering Job Simulation",
     issuer: "JPMorgan Chase & Co. · Forage",
-    date: "July 2026",
+    date: "Jul 2026",
     credentialUrl: null,
   },
 ];

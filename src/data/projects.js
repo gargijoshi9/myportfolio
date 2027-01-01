@@ -6,9 +6,9 @@ export const featuredProjects = [
     categories: ["AI / ML", "Full Stack"],
     shortDescription: "AI-powered fraud detection platform identifying suspicious banking accounts using ensemble learning and explainable AI.",
     featuredStack: ["Python", "XGBoost", "SHAP", "FastAPI"],
-    metrics: {"ROC-AUC": "0.9802", "PR-AUC": "0.7966", "Predictors": "94"},
-    architecture: "The pipeline narrows the transaction features to a set of predictors, scores each account and uses SHAP to show which features influenced its score.",
-    implementation: "The ensemble combines three gradient boosting models with Isolation Forest. The boosting models learn from labeled accounts, while Isolation Forest identifies unusual patterns. With fraud accounting for just 0.89% of accounts, PR-AUC helps assess how precision changes as the model catches more fraud.",
+    metrics: {"ROC-AUC": "0.9802", "PR-AUC": "0.7966", "Predictors": "72"},
+    architecture: "Accounts flow through feature selection, ensemble risk scoring and SHAP explanations so investigators can inspect why each account was flagged.",
+    implementation: "Three supervised boosting models learn from labeled transactions while Isolation Forest catches unusual behavior. Because only 0.89% of accounts are fraudulent, PR-AUC tracks how well precision holds up as recall grows.",
     title: "MuleRadar",
     subtitle: "AI-Powered Money Mule Detection",
     type: "Machine Learning / FinTech",
@@ -16,7 +16,7 @@ export const featuredProjects = [
     problem:
       "Money mule accounts hide among legitimate banking transactions, making fraud detection challenging with only 0.89% fraudulent accounts.",
     myMove:
-      "Reduced 3,896 features to 94 predictors and trained an ensemble of XGBoost, LightGBM, CatBoost and Isolation Forest with SHAP-based explainability.",
+      "Reduced 3,861 features to 72 final predictors through feature selection and trained an ensemble of XGBoost, LightGBM, CatBoost and Isolation Forest with SHAP-based explainability.",
     outcome:
       "Achieved 0.9802 ROC-AUC and 0.7966 PR-AUC, enabling explainable fraud detection and account-level risk assessment.",
     stack: [
@@ -34,9 +34,38 @@ export const featuredProjects = [
   },
   {
     id: "02",
+    slug: "nexus-ops",
+    placeholderColor: "#E8DCCE",
+    categories: ["Full Stack"],
+    shortDescription: "A multi-tenant enterprise portal with role-based access control, secure collaboration and real-time session management.",
+    metrics: {"APIs": "25+", "Roles": "5", "Test suites": "10", "Assertions": "172"},
+    featuredStack: ["Next.js", "Redis", "PostgreSQL", "Prisma ORM"],
+    title: "Nexus Ops",
+    subtitle: "Multi-Tenant Enterprise Portal",
+    type: "Full Stack / System Design",
+    problem:
+      "Enterprise systems face tenant data leakage risks (BOLA) and lack unified access control across distributed teams.",
+    myMove:
+      "Engineered 25+ APIs with five-role RBAC, tenant-scoped authorization, secure invitations and Redis-backed device session revocation.",
+    outcome:
+      "Implemented secure cross-organization collaboration, append-only audit logging and 10 automated test suites with 172 assertions.",
+    stack: [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma ORM",
+      "Redis",
+      "NextAuth",
+    ],
+    liveUrl: "https://unified-workspace.vercel.app/",
+    githubUrl: "https://github.com/gargijoshi9/unified-workspace",
+  },
+  {
+    id: "03",
     slug: "glucose-forecasting",
     placeholderColor: "#D5E3ED",
     categories: ["AI / ML", "Data Analytics"],
+    metrics: {"Sensor readings": "142,511", "30-min error": "-17%", "60-min error": "-19%", "Tests": "14"},
     shortDescription: "Predicting blood glucose fluctuations using wearable sensor data, personalized temporal features and machine learning.",
     title: "Glucose Forecasting",
     subtitle: "Personalized Blood Glucose Prediction",
@@ -61,7 +90,62 @@ export const featuredProjects = [
     githubUrl: "https://github.com/gargijoshi9/bg-forecasting",
   },
   {
-    id: "03",
+    id: "04",
+    slug: "msme-360",
+    placeholderColor: "#E2D9EE",
+    categories: ["Generative AI", "Full Stack"],
+    shortDescription: "A business workspace combining AI Q&A over company records, invoice extraction and synced spreadsheets.",
+    featuredStack: ["React", "Node.js", "MongoDB", "Groq API"],
+    title: "MSME-360",
+    subtitle: "AI Business Operations Platform",
+    type: "Generative AI / Full Stack",
+    problem:
+      "Small businesses juggle invoices, inventory and financial records across separate tools, making quick answers hard to find.",
+    myMove:
+      "Built a RAG-based AI assistant, an OCR-to-LLM invoice processing pipeline and bidirectional MongoDB–Google Sheets synchronization with tenant isolation.",
+    outcome:
+      "Let teams ask questions in plain English, extract invoice details automatically and keep operations in one multi-tenant workspace.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Vector Search",
+      "Groq API",
+      "Tesseract.js",
+      "Google Sheets API",
+    ],
+    liveUrl: "https://pbl-project-tan.vercel.app/",
+    githubUrl: "https://github.com/reva-32/pbl_project",
+  },
+  {
+    id: "05",
+    slug: "quantumlab",
+    placeholderColor: "#E8CDD2",
+    categories: ["Full Stack", "Generative AI"],
+    shortDescription: "Interactive quantum learning platform with eight-qubit simulations, 3D Bloch and Q-Sphere visuals and an AI tutor.",
+    featuredStack: ["FastAPI", "React", "Qiskit Aer", "Three.js"],
+    title: "QuantumLab",
+    subtitle: "Quantum Learning Platform (SIH 2026)",
+    type: "EdTech / Quantum Computing",
+    description:
+      "Interactive quantum learning platform featuring eight-qubit circuit simulations, 3D Bloch Sphere and Q-Sphere visualizations, adaptive assessments and an AI tutor grounded in verified circuit outputs.",
+    stack: [
+      "Python",
+      "FastAPI",
+      "React",
+      "TypeScript",
+      "Qiskit Aer",
+      "Three.js",
+      "MongoDB",
+      "Gemini API",
+    ],
+    liveUrl: "https://corkscrew-sih-26.vercel.app/",
+    githubUrl: "https://github.com/DJ-007-WEB/Corkscrew_SIH26",
+  },
+  {
+    id: "06",
     slug: "medimitra",
     placeholderColor: "#D6E5DA",
     categories: ["Full Stack", "Cloud"],
@@ -91,78 +175,20 @@ export const featuredProjects = [
     githubUrl: null,
   },
   {
-    id: "04",
-    slug: "msme-360",
-    placeholderColor: "#E2D9EE",
-    categories: ["Generative AI", "Full Stack"],
-    shortDescription: "An enterprise automation platform combining AI-powered business queries, invoice extraction and synchronized business records.",
-    featuredStack: ["React", "Node.js", "MongoDB", "Groq API"],
-    title: "MSME-360",
-    subtitle: "AI-Powered Enterprise Automation Platform",
-    type: "Generative AI / Full Stack",
-    problem:
-      "Small businesses manage invoices, inventory and financial records across disconnected systems, making business insights difficult to access.",
-    myMove:
-      "Built a RAG-based AI assistant, an OCR-to-LLM invoice processing pipeline and bidirectional MongoDB–Google Sheets synchronization with tenant isolation.",
-    outcome:
-      "Enabled natural language queries over business records, automated invoice extraction and centralized operations within a multi-tenant SaaS platform.",
-    stack: [
-      "React",
-      "TypeScript",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Vector Search",
-      "Groq API",
-      "Tesseract.js",
-      "Google Sheets API",
-    ],
-    liveUrl: "https://pbl-project-tan.vercel.app/",
-    githubUrl: "https://github.com/reva-32/pbl_project",
-  },
-  {
-    id: "05",
-    slug: "nexus-ops",
-    placeholderColor: "#E8DCCE",
-    categories: ["Full Stack"],
-    shortDescription: "A multi-tenant enterprise portal with role-based access control, secure collaboration and real-time session management.",
-    metrics: {"APIs": "25+", "Roles": "5", "Test suites": "10", "Assertions": "172"},
-    featuredStack: ["Next.js", "Redis", "PostgreSQL", "Prisma ORM"],
-    title: "Nexus Ops",
-    subtitle: "Multi-Tenant Enterprise Portal",
-    type: "Full Stack / System Design",
-    problem:
-      "Enterprise systems face tenant data leakage risks (BOLA) and lack unified access control across distributed teams.",
-    myMove:
-      "Engineered 25+ APIs with five-role RBAC, tenant-scoped authorization, secure invitations and Redis-backed device session revocation.",
-    outcome:
-      "Implemented secure cross-organization collaboration, append-only audit logging and 10 automated test suites with 172 assertions.",
-    stack: [
-      "Next.js",
-      "TypeScript",
-      "PostgreSQL",
-      "Prisma ORM",
-      "Redis",
-      "NextAuth",
-    ],
-    liveUrl: "https://unified-workspace.vercel.app/",
-    githubUrl: "https://github.com/gargijoshi9/unified-workspace",
-  },
-  {
-    id: "06",
+    id: "07",
     slug: "shoppilot-ai",
     placeholderColor: "#F2D8C8",
     categories: ["Generative AI", "Full Stack"],
-    shortDescription: "An intelligent shopping agent that automates restocking decisions, product substitutions and policy-driven purchases.",
+    shortDescription: "An AI shopping agent that handles recurring restocks, finds substitutes and shops within your budget rules.",
     title: "ShopPilot AI",
-    subtitle: "Intelligent Commerce & Restocking Agent",
+    subtitle: "AI Shopping & Restocking Agent",
     type: "Agentic AI / Full Stack",
     problem:
-      "Recurring purchases require users to manually track supplies, compare alternatives and manage spending across changing product availability.",
+      "Restocking everyday supplies means tracking what runs low, comparing alternatives and watching spend as prices and stock shift.",
     myMove:
-      "Built an AI agent that converts natural language instructions into purchasing policies, validates structured LLM outputs and recommends suitable product substitutes.",
+      "Built an AI agent that turns plain-English instructions into spending rules, validates structured LLM outputs and picks solid substitutes.",
     outcome:
-      "Enabled automated restocking decisions, budget-aware product selection and PayPal Sandbox checkout with deterministic fallbacks for unreliable AI responses.",
+      "Automated restocking decisions, budget-aware substitutions and PayPal Sandbox checkout, with rule-based fallbacks when an LLM response is unreliable.",
     stack: [
       "React",
       "TypeScript",
@@ -180,7 +206,7 @@ export const featuredProjects = [
 
 export const secondaryProjects = [
   {
-    id: "07",
+    id: "08",
     slug: "vigil",
     placeholderColor: "#D5E3ED",
     categories: ["AI / ML", "Full Stack"],
@@ -205,7 +231,7 @@ export const secondaryProjects = [
     githubUrl: null,
   },
   {
-    id: "08",
+    id: "09",
     slug: "metricwatch",
     placeholderColor: "#D6E5DA",
     categories: ["Data Analytics", "Generative AI", "Full Stack"],
@@ -229,7 +255,7 @@ export const secondaryProjects = [
     githubUrl: "https://github.com/gargijoshi9/metricwatch",
   },
   {
-    id: "09",
+    id: "10",
     slug: "exoscope",
     placeholderColor: "#E2D9EE",
     categories: ["AI / ML", "Data Analytics"],
@@ -249,29 +275,6 @@ export const secondaryProjects = [
     ],
     liveUrl: null,
     githubUrl: "https://github.com/gargijoshi9/exoplanet-detection",
-  },
-  {
-    id: "10",
-    slug: "quantumlab",
-    placeholderColor: "#E8CDD2",
-    categories: ["Full Stack", "Generative AI"],
-    title: "QuantumLab",
-    subtitle: "Quantum Learning Platform (SIH 2026)",
-    type: "EdTech / Quantum Computing",
-    description:
-      "Interactive quantum learning platform featuring eight-qubit circuit simulations, 3D Bloch Sphere and Q-Sphere visualizations, adaptive assessments and an AI tutor grounded in verified circuit outputs.",
-    stack: [
-      "Python",
-      "FastAPI",
-      "React",
-      "TypeScript",
-      "Qiskit Aer",
-      "Three.js",
-      "MongoDB",
-      "Gemini API",
-    ],
-    liveUrl: "https://corkscrew-sih-26.vercel.app/",
-    githubUrl: "https://github.com/DJ-007-WEB/Corkscrew_SIH26",
   },
   {
     id: "11",
@@ -327,7 +330,7 @@ export const secondaryProjects = [
     description:
       "Blockchain-backed sustainability platform combining industrial carbon emission prediction, trend forecasting and traceable environmental records to support emission monitoring and risk assessment.",
     stack: [
-      "React.js",
+      "React",
       "Next.js",
       "Node.js",
       "Cosmos DB",

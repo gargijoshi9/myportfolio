@@ -12,6 +12,41 @@ import AchievementsSection from "./components/AchievementsSection";
 import ArtSection from "./components/ArtSection";
 import ContactSection from "./components/ContactSection";
 import Mochi from "./components/mochi/Mochi";
+import { projects } from "./data/projects";
+import { SITE_DESCRIPTION, SITE_TITLE } from "./config/site";
+
+const homePaths = new Set([
+  "/", "/hero", "/projects", "/experience", "/skills", "/achievements", "/art", "/contact",
+]);
+
+function useDocumentMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    let title = SITE_TITLE;
+    let description = SITE_DESCRIPTION;
+    if (pathname === "/archive") {
+      title = "All Projects | Gargi Joshi";
+      description = "Browse all projects by Gargi Joshi in machine learning, applied AI, full-stack development and data science.";
+    } else if (pathname === "/gallery") {
+      title = "Artwork | Gargi Joshi";
+      description = "A collection of drawings and paintings by Gargi Joshi.";
+    } else if (pathname.startsWith("/projects/")) {
+      const slug = pathname.slice("/projects/".length);
+      const project = projects.find(item => item.slug === slug);
+      if (project) {
+        title = `${project.title} | Gargi Joshi`;
+        description = project.shortDescription ?? project.description ?? project.subtitle ?? SITE_DESCRIPTION;
+      } else {
+        title = "Page Not Found | Gargi Joshi";
+      }
+    } else if (!homePaths.has(pathname)) {
+      title = "Page Not Found | Gargi Joshi";
+    }
+    document.title = title;
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", description);
+  }, [pathname]);
+}
 
 // HashRouter reads existing anchors like #skills as /skills.
 const positions = new Map();
@@ -103,6 +138,7 @@ function App() {
 
   useOverlayScrollbar();
   usePageScroll();
+  useDocumentMeta();
   const { pathname } = useLocation();
   const isProjectPage = pathname === "/archive" || pathname.startsWith("/projects/");
   const activeSection = pathname === "/gallery" ? "art" : isProjectPage ? "projects" : null;

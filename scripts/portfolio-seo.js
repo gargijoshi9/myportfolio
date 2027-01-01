@@ -1,45 +1,59 @@
 import { featuredProjects, secondaryProjects } from '../src/data/projects.js'
 import { experiences } from '../src/data/experience.js'
 import { skills } from '../src/data/skills.js'
+import {
+  GITHUB_URL,
+  LINKEDIN_URL,
+  SITE_AUTHOR,
+  SITE_DESCRIPTION,
+  SITE_URL,
+} from '../src/config/site.js'
 
-const education = 'Currently pursuing a B.Tech in Information Technology with a minor in Finance at PICT Pune.'
+const education = 'IT undergraduate at PICT Pune, with a minor in Finance.'
 
 function schema(url) {
   const person = { '@id': url + '#person' }
   const website = { '@id': url + '#website' }
-  const works = featuredProjects.map(project => ({
-    '@type': project.githubUrl ? 'SoftwareSourceCode' : 'CreativeWork',
-    '@id': url + '#project-' + project.id,
-    name: project.title,
-    description: project.subtitle,
-    contributor: person,
-    ...(project.githubUrl && { codeRepository: project.githubUrl }),
-    ...(project.liveUrl && { url: project.liveUrl }),
-  }))
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebSite', ...website, url, name: 'Gargi Joshi', inLanguage: 'en',
+        '@type': 'WebSite',
+        ...website,
+        url,
+        name: SITE_AUTHOR,
+        description: SITE_DESCRIPTION,
+        inLanguage: 'en-IN',
         publisher: person,
       },
       {
-        '@type': 'ProfilePage', '@id': url + '#profile', url,
-        name: 'Gargi Joshi | AI/ML Engineer & Full-Stack Developer',
-        mainEntity: person, isPartOf: website,
-        mentions: works.map(work => ({ '@id': work['@id'] })),
-      },
-      {
-        '@type': 'Person', ...person, name: 'Gargi Joshi', url,
-        image: url + 'gargi-900.webp',
+        '@type': 'Person',
+        ...person,
+        name: SITE_AUTHOR,
+        url,
         jobTitle: 'AI/ML Engineer & Full-Stack Developer',
         description: education,
-        affiliation: { '@type': 'CollegeOrUniversity', name: 'Pune Institute of Computer Technology' },
-        homeLocation: { '@type': 'City', name: 'Pune', containedInPlace: { '@type': 'Country', name: 'India' } },
-        sameAs: ['https://github.com/gargijoshi9', 'https://www.linkedin.com/in/gargi-joshi-a9246b331/'],
-        knowsAbout: [...new Set(['Machine Learning', 'Applied AI', 'Data Science', 'Generative AI', ...skills])],
+        affiliation: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Pune Institute of Computer Technology (PICT)',
+        },
+        homeLocation: {
+          '@type': 'City',
+          name: 'Pune',
+          containedInPlace: {
+            '@type': 'Country',
+            name: 'India',
+          },
+        },
+        sameAs: [GITHUB_URL, LINKEDIN_URL],
+        knowsAbout: [
+          'Machine Learning',
+          'Applied Artificial Intelligence',
+          'Data Science',
+          'Full-Stack Development',
+          'Predictive Modelling',
+        ],
       },
-      ...works,
     ],
   }
 }
@@ -52,7 +66,7 @@ function escapeText(value) {
 function summary() {
   const projects = [...featuredProjects, ...secondaryProjects]
   return `<main class="section-shell">
-    <h1 class="section-heading">Gargi Joshi</h1>
+    <h1 class="section-heading">${escapeText(SITE_AUTHOR)}</h1>
     <p>AI/ML Engineer &amp; Full-Stack Developer</p>
     <p>${escapeText(education)}</p>
     <h2 class="section-heading">Projects</h2>
@@ -69,9 +83,7 @@ function summary() {
 export const portfolioSeo = {
   name: 'portfolio-seo',
   transformIndexHtml(html) {
-    const url = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
-    if (!url) throw new Error('Missing portfolio canonical URL')
-    const json = JSON.stringify(schema(url)).replaceAll('<', '\\u003c')
+    const json = JSON.stringify(schema(SITE_URL)).replaceAll('<', '\\u003c')
     return html
       .replace('<!-- portfolio-schema -->', () => `<script type="application/ld+json">${json}</script>`)
       .replace('<!-- portfolio-summary -->', summary)

@@ -14,7 +14,7 @@ export const experiences = [
       "Quantized a 75K-parameter PyTorch model to INT8 to reduce inference latency and memory use.",
     ],
     metrics: [
-      { value: "~20M", label: "Azure VM readings analyzed" },
+      { value: "~20M", label: "Raw Azure VM readings analyzed" },
       { value: "10.9%", label: "Lower forecast MAE" },
       { value: "42.5%", label: "Lower inference latency" },
       { value: "72.34%", label: "Lower memory usage" },
