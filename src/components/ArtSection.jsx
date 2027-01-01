@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Maximize2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { paintings } from "../data/paintings";
-import ArtLightbox from "./ArtLightbox";
 import "../styles/art.css";
+
+const ArtLightbox = lazy(() => import("./ArtLightbox"));
 
 const featured = paintings
   .filter(piece => piece.featured)
@@ -60,7 +61,11 @@ export default function ArtSection() {
           </Link>
         </div>
       </div>
-      {index !== null && <ArtLightbox items={featured} initialIndex={index} onClose={() => setIndex(null)} />}
+      {index !== null && (
+        <Suspense fallback={null}>
+          <ArtLightbox items={featured} initialIndex={index} onClose={() => setIndex(null)} />
+        </Suspense>
+      )}
     </section>
   );
 }

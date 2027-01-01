@@ -1,9 +1,10 @@
-import { useLayoutEffect, useEffect, useState } from "react";
+import { Suspense, lazy, useLayoutEffect, useEffect, useState } from "react";
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
-import ProjectDetails from "./pages/ProjectDetails";
-import ArtGallery from "./pages/ArtGallery";
-import AllProjects from "./pages/AllProjects";
 import Navbar from "./components/Navbar";
+
+const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
+const ArtGallery = lazy(() => import("./pages/ArtGallery"));
+const AllProjects = lazy(() => import("./pages/AllProjects"));
 import Hero from "./components/Hero";
 import ProjectsSection from "./components/ProjectsSection";
 import ExperienceSection from "./components/ExperienceSection";
@@ -148,12 +149,14 @@ function App() {
       <Navbar activeSection={activeSection} manualSleep={manualSleep}
         onToggleSleep={() => setManualSleep(value => !value)} />
       <main>
-        <Routes>
-          <Route path="/gallery" element={<ArtGallery />} />
-          <Route path="/archive" element={<AllProjects />} />
-          <Route path="/projects/:slug" element={<ProjectDetails />} />
-          <Route path="*" element={<Home />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/gallery" element={<ArtGallery />} />
+            <Route path="/archive" element={<AllProjects />} />
+            <Route path="/projects/:slug" element={<ProjectDetails />} />
+            <Route path="*" element={<Home />} />
+          </Routes>
+        </Suspense>
       </main>
       {!activeSection && <ContactSection />}
       {pathname !== "/gallery" && (

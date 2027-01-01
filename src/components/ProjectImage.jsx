@@ -4,18 +4,18 @@ import {
   ChartLine, Orbit, Atom, Moon, Film, Leaf, Languages,
 } from "lucide-react";
 
-import muleradarImg from "../assets/Project/Landing_page_muleradar.png";
-import medimitraImg from "../assets/Project/Medimirta.png";
-import msme360Img from "../assets/Project/MSME360.png";
-import nexusOpsImg from "../assets/Project/NexusOps.png";
-import shoppilotImg from "../assets/Project/landing_page_shoppoilt.jpg";
-import vigilImg from "../assets/Project/VIGIL.png";
-import metricwatchImg from "../assets/Project/metric watch.png";
-import exoscopeImg from "../assets/Project/exoscope.png";
-import quantumlabImg from "../assets/Project/QuantumLabs.png";
-import zipptoImg from "../assets/Project/ZipptoNightOwl.png";
-import cinematchImg from "../assets/Project/cinematch.png";
-import orangeImg from "../assets/Project/orange.png";
+import muleradarImg from "../assets/Project/optimized/Landing_page_muleradar.webp";
+import medimitraImg from "../assets/Project/optimized/Medimirta.webp";
+import msme360Img from "../assets/Project/optimized/MSME360.webp";
+import nexusOpsImg from "../assets/Project/optimized/NexusOps.webp";
+import shoppilotImg from "../assets/Project/optimized/landing_page_shoppoilt.webp";
+import vigilImg from "../assets/Project/optimized/VIGIL.webp";
+import metricwatchImg from "../assets/Project/optimized/metric watch.webp";
+import exoscopeImg from "../assets/Project/optimized/exoscope.webp";
+import quantumlabImg from "../assets/Project/optimized/QuantumLabs.webp";
+import zipptoImg from "../assets/Project/optimized/ZipptoNightOwl.webp";
+import cinematchImg from "../assets/Project/optimized/cinematch.webp";
+import orangeImg from "../assets/Project/optimized/orange.webp";
 
 const icons = {
   muleradar: Radar, "glucose-forecasting": Activity, medimitra: Pill,
@@ -53,7 +53,7 @@ export default function ProjectImage({ project, src, alt, eager }) {
       style={{ backgroundColor: project.placeholderColor }}>
       {resolvedSrc && failed !== resolvedSrc ? (
         <img src={/^(https?:|\/|data:)/.test(resolvedSrc) ? resolvedSrc : import.meta.env.BASE_URL + resolvedSrc}
-          alt={resolvedAlt} loading={eager ? "eager" : "lazy"}
+          alt={resolvedAlt} width={1440} height={810} loading={eager ? "eager" : "lazy"} decoding="async"
           onError={() => setFailed(resolvedSrc)} className={`size-full min-h-0 object-contain ${zoom}`} />
       ) : (
         <div aria-hidden="true" className={`grid justify-items-center gap-2 px-3 text-center text-hero-bg/75 font-mono text-sm ${zoom}`}>
