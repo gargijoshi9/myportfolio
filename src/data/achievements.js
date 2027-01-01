@@ -1,25 +1,25 @@
-import { Medal, Trophy } from "lucide-react";
-
 export const achievements = [
   {
     title: "Bank of India Hackathon 2026",
-    description: "Reached the Phase II finals with MuleRadar, placing among the top 31 teams nationwide.",
-    icon: Medal,
+    result: "Phase II Finalist",
+    description: "Top 31 Nationwide",
+    highlight: "description",
   },
   {
     title: "IEEE TechRush 2025",
-    description: "Won 1st place for Orange, an accessible language-learning platform.",
-    icon: Trophy,
+    result: "1st Place",
+    description: "Accessible Language Learning Platform",
+    highlight: "result",
   },
   {
     title: "EY Techathon",
-    description: "Shortlisted for Round 2 with an AI-powered loan processing platform.",
-    icon: Medal,
+    result: "Round 2 Shortlist",
+    description: "AI Loan Platform",
   },
   {
     title: "PCCOE Indradhanu Grand Challenge",
-    description: "Reached the international Round 2 shortlist with a carbon emissions tracking system built with blockchain and machine learning.",
-    icon: Medal,
+    result: "International Round 2 Shortlist",
+    description: "Carbon Emission Tracking",
   },
 ];
 
@@ -33,7 +33,13 @@ export const certifications = [
   {
     title: "Supervised Machine Learning: Regression and Classification",
     issuer: "DeepLearning.AI & Stanford Online",
-    date: "Sept 2026",
+    date: "Sep 2026",
     credentialUrl: "https://www.coursera.org/account/accomplishments/verify/2Y8ERO16PQ6B",
+  },
+  {
+    title: "Software Engineering Job Simulation",
+    issuer: "JPMorgan Chase & Co. · Forage",
+    date: "Jul 2026",
+    credentialUrl: null,
   },
 ];

@@ -1,0 +1,258 @@
+/* Clip only the independent overlay to the app's existing content box. */
+.mochi-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 42;
+}
+.mochi {
+  --mochi-size: 100px;
+  font: 12px var(--font-mono);
+  color: var(--color-accent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* Visible sitting width. The seated cat spans 62 of 96 source pixels. */
+  --mochi-frame: calc(var(--mochi-size) * 96 / 62);
+  @supports (width: round(nearest, 1px, 1px)) {
+    --mochi-frame: round(nearest, calc(var(--mochi-size) * 96 / 62), 1px);
+  }
+  width: var(--mochi-size);
+  aspect-ratio: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (width < 1440px) { .mochi { --mochi-size: 88px; } }
+@media (width < 1024px) { .mochi { --mochi-size: 76px; } }
+@media (width < 768px) { .mochi { --mochi-size: 76px; } }
+.mochi button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mochi button:focus-visible {
+  outline: 2px solid var(--color-hero-rose);
+  outline-offset: 2px;
+}
+.mochi-sprite {
+  /* Keep the entire sheet cell centered on the same ground line for every pose. */
+  position: absolute;
+  bottom: 0;
+  width: var(--mochi-frame);
+  transform: scaleX(1);
+  aspect-ratio: 1;
+  left: calc((100% - var(--mochi-frame)) / 2);
+  left: round(nearest, calc((100% - var(--mochi-frame)) / 2), 1px);
+  /* Guard the empty top margin against fractional sampling of the
+     preceding row's paws. The first painted pixel is at y=24 of 96. */
+  clip-path: inset(2px 0 0);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mochi-pet {
+  position: absolute;
+  display: block;
+  left: var(--hit-x, 0px);
+  top: var(--hit-y, 0px);
+  width: var(--hit-w, 100%);
+  height: var(--hit-h, 100%);
+  pointer-events: auto;
+}
+.mochi-canvas {
+  position: absolute;
+  left: calc(-1 * var(--hit-x, 0px));
+  top: calc(-1 * var(--hit-y, 0px));
+  width: var(--mochi-size);
+  height: var(--mochi-size);
+}
+.mochi-pet * { pointer-events: none; }
+.mochi-heart {
+  position: absolute;
+  left: var(--heart-x);
+  top: var(--heart-y);
+  width: var(--heart-size, 18px);
+  opacity: 0;
+  filter: drop-shadow(0 1px 1px #36171b80);
+}
+.mochi-zzz {
+  position: absolute;
+  pointer-events: none;
+  bottom: 75%;
+  left: 72%;
+  color: #b65372;
+  text-shadow: 1px 1px #fff3ea;
+  font-weight: bold;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-zzz { animation: mochi-doze 9s ease-out infinite; }
+  .mochi[data-paused=true] * { animation-play-state: paused; }
+}
+@keyframes mochi-doze {
+  70% { opacity: 0; transform: translateY(0); }
+  78% { opacity: .9; }
+  96% { opacity: 0; transform: translateY(-13px); }
+}
+body:has(dialog[open], [aria-modal=true]) .mochi {
+  display: none;
+}
+@media (width < 64rem) {
+  body:has([aria-controls=navigation][aria-expanded=true]) .mochi { display: none; }
+}
+
+.mochi[data-place=skills] .mochi-zzz { display: none; }
+.mochi-seated { position: absolute; inset: 0; transform-origin: bottom center; }
+.mochi[data-stage] .mochi-relaxed { transform-origin: bottom center; }
+.hero-mochi-sprite {
+  position: absolute;
+  bottom: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.mochi[data-place=projects] .mochi-zzz { display: none; }
+.mochi-project-note {
+  position: absolute;
+  bottom: 8px;
+  left: calc(100% + 8px);
+  padding: 6px 9px;
+  white-space: nowrap;
+  font: 11px var(--font-mono);
+  background: var(--color-cream-bg);
+  color: var(--color-accent);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.mochi-project-note::after {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: inherit;
+  box-shadow: -1px 0, 0 -1px, 0 1px, -3px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-project-note:not([hidden]) { animation: note-in 150ms ease-out; }
+}
+@keyframes note-in { from { translate: -3px 0; opacity: .3; } }
+
+.mochi-window-mask, .mochi-grip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mochi-grip > span {
+  position: absolute;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mochi-sprite.mochi-curious {
+    animation: corner-tilt 800ms ease-in-out;
+  }
+  .hero-mochi-sprite.mochi-curious::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    clip-path: polygon(41% 22%, 47% 0, 66% 0, 74% 25%);
+    transform-origin: 57% 22%;
+    animation: corner-ear 240ms ease-out;
+  }
+}
+@keyframes corner-tilt { 45% { rotate: -3deg; } }
+@keyframes corner-ear { 40% { rotate: 6deg; } }
+
+.mochi-supervise {
+  --safe-left: env(safe-area-inset-left, 0px);
+  position: absolute;
+  background: var(--color-cream-bg);
+  color: var(--color-hero-bg);
+  font: 11px/1.2 var(--font-mono);
+  white-space: nowrap;
+  --outline: var(--color-accent);
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  padding: 3px 7px;
+  box-shadow: 0 2px 3px #3a141812;
+}
+.mochi-supervise::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  width: 6px;
+  height: 6px;
+  top: calc(50% - 3px);
+  left: calc(100% - 3px);
+  rotate: 45deg;
+  border: solid var(--outline);
+  border-width: 1px 1px 0 0;
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  .mochi-supervise {
+    --outline: var(--color-hero-rose);
+    background: var(--color-hero-bg);
+    color: var(--color-cream-bg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-supervise:not([hidden]) { animation: keyboard-note 2.1s ease both; }
+}
+@keyframes keyboard-note {
+  0% { opacity: 0; translate: 0 3px; }
+  8%, 90% { opacity: 1; translate: 0 0; }
+  100% { opacity: 0; }
+}
+
+.mochi-closing, .mochi-message, .mochi-delivered {
+  position: absolute;
+  pointer-events: none;
+}
+.mochi-closing {
+  image-rendering: pixelated;
+  background-repeat: no-repeat;
+}
+.mochi-message {
+  font: 11px/1.25 var(--font-mono);
+  white-space: nowrap;
+  color: var(--color-hero-bg);
+  background: var(--color-cream-bg);
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  padding: 4px 7px;
+  box-shadow: 0 2px 3px #3a141821;
+}
+.mochi-message::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  right: -4px;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  border: inherit;
+  border-width: 1px 1px 0 0;
+  rotate: 45deg;
+}
+@media (prefers-color-scheme: dark) {
+  .mochi-message { background: var(--color-hero-bg); color: var(--color-cream-bg); border-color: var(--color-hero-rose); }
+}
+.mochi[data-stage=contact] .mochi-message { border-color: var(--color-hero-rose); }
+.mochi-delivered {
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 12px;
+  background: #f390aa;
+  clip-path: polygon(0 16%,14% 16%,14% 0,42% 0,42% 16%,58% 16%,58% 0,86% 0,86% 16%,100% 16%,100% 50%,86% 50%,86% 67%,71% 67%,71% 83%,58% 83%,58% 100%,42% 100%,42% 83%,29% 83%,29% 67%,14% 67%,14% 50%,0 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mochi-message:not([hidden]) { animation: keyboard-note var(--duration) ease both; }
+}

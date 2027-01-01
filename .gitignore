@@ -11,6 +11,15 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+*.tmp
+*.bak
+*.tsbuildinfo
+coverage/
+.cache/
+.vite/
 
 # Editor directories and files
 .vscode/*

@@ -32,6 +32,29 @@ export default function ContactSection() {
     }
   }
 
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    let frame;
+    function revealField() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (innerWidth > 1024 || viewport.scale !== 1 || !field?.matches("#contact input, #contact textarea")) return;
+        const rect = field.getBoundingClientRect();
+        const bottom = viewport.offsetTop + viewport.height - 12;
+        if (rect.bottom > bottom) {
+          window.scrollBy({ top: rect.bottom - bottom, behavior: "instant" });
+        }
+      });
+    }
+    viewport.addEventListener("resize", revealField);
+    return () => {
+      viewport.removeEventListener("resize", revealField);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
@@ -55,6 +78,7 @@ export default function ContactSection() {
       const data = await response.json();
       if (response.ok && data.success) {
         setFormStatus("success");
+        e.target.dispatchEvent(new Event("mochi:delivered"));
         e.target.reset();
       } else {
         setFormStatus("error");
@@ -66,7 +90,7 @@ export default function ContactSection() {
   };
 
   return (
-    <section id="contact" className="bg-hero-bg text-white pt-section pb-7 md:pb-9 px-page">
+    <section id="contact" data-mochi-anchor="contact" className="bg-hero-bg text-white pt-section pb-7 px-page">
       <div className="max-w-6xl mx-auto">
         <header className="section-header">
           <span className="section-label text-hero-rose">
@@ -93,7 +117,7 @@ export default function ContactSection() {
             <label>Message
               <textarea name="message" required readOnly={sending} rows={4} className={field} placeholder="What's on your mind?" />
             </label>
-            <div className="flex flex-wrap items-center gap-4 lg:max-[1504px]:justify-end lg:max-[1504px]:mt-4">
+            <div className="flex flex-wrap items-center gap-4">
               <button type="submit" disabled={sending} className="inline-flex gap-2 items-center rounded-full px-6 py-3 bg-hero-rose text-hero-bg font-semibold hover:bg-white transition-colors cursor-pointer disabled:cursor-wait">
                 {sending ? <>Sending… <LoaderCircle size={18} className="animate-spin" /></> : <>Send Message <ArrowUpRight size={18} /></>}
               </button>
@@ -108,9 +132,9 @@ export default function ContactSection() {
             <div>
               <div className="flex items-center gap-3 text-hero-rose"><Mail size={20} /> Email</div>
               <div className="flex items-center justify-between gap-2 mt-2">
-                <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text">{email}</a>
+                <a href={`mailto:${email}`} className="break-all hover:text-hero-rose select-text max-[65rem]:flex max-[65rem]:items-center max-[65rem]:min-h-11">{email}</a>
                 <button type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"
-                  className="p-3 rounded-full bg-white/5 hover:bg-white/15 cursor-pointer text-hero-rose">
+                  className="p-3 max-[65rem]:size-11 max-[65rem]:shrink-0 rounded-full bg-white/5 hover:bg-white/15 cursor-pointer text-hero-rose">
                   {copyStatus === "Email copied." ? <Check size={18} /> : <Copy size={18} />}
                 </button>
               </div>
@@ -123,7 +147,7 @@ export default function ContactSection() {
                 <ArrowUpRight className="ml-auto text-hero-rose" size={18} />
               </a>
             ))}
-            <div className="max-lg:corner-clear">
+            <div>
               <div className="flex items-center gap-3"><FileText size={20} className="text-hero-rose" /> Resume.pdf</div>
               <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
                 <button type="button" className={action} aria-expanded={isResumeOpen} aria-controls="resume-preview"
@@ -148,7 +172,7 @@ export default function ContactSection() {
           )}
         </div>
 
-        <footer className="corner-clear mt-7 md:mt-12 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
+        <footer data-mochi-anchor="footer" className="mt-6 flex flex-col items-end text-right gap-2 md:flex-row md:justify-between md:items-center md:text-left md:gap-5 text-sm text-hero-rose">
           <p>© {new Date().getFullYear()} · Designed &amp; built by Gargi Joshi. Powered by chai and curiosity.</p>
           <a href="#hero" className={`${action} shrink-0`}><ArrowUp size={16} /> Back to top</a>
         </footer>
